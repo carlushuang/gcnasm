@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The double pendulum: where chaos starts</title>
+<meta name="description" content="Live simulations of a double pendulum: how the start position decides between regular and chaotic motion, how fast a start error grows, a map of every start position, and what each shows about chaos theory.">
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1b1f24;
+  --muted: #5b6672;
+  --line: #d8dee4;
+  --soft: #f6f8fa;
+  --accent: #b3122b;
+  --accent-soft: #fdf0f2;
+  --ok: #1a7f37;
+  --warn: #9a6700;
+  --code-bg: #f6f8fa;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #9198a1;
+    --line: #2b313a;
+    --soft: #161b22;
+    --accent: #ff7b8a;
+    --accent-soft: #21161a;
+    --ok: #3fb950;
+    --warn: #d29922;
+    --code-bg: #161b22;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 900px; margin: 0 auto; padding: 0 20px 96px; }
+header.hero { border-bottom: 1px solid var(--line); background: var(--soft); padding: 48px 0 34px; margin-bottom: 40px; }
+header.hero .wrap { padding-bottom: 0; }
+h1 { font-size: 34px; line-height: 1.2; margin: 0 0 10px; letter-spacing: -0.02em; }
+.sub { color: var(--muted); font-size: 18px; margin: 0 0 20px; max-width: 62ch; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  font: 500 12px/1 var(--mono);
+  padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--bg); color: var(--muted); text-decoration: none;
+}
+.chip a, a.chip:hover { color: var(--accent); }
+.chip.hot { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+h2 {
+  font-size: 24px; margin: 52px 0 14px; letter-spacing: -0.01em;
+  padding-top: 10px; border-top: 1px solid var(--line);
+}
+h2 .num { color: var(--accent); font: 600 14px/1 var(--mono); display: block; margin-bottom: 6px; }
+h3 { font-size: 17px; margin: 30px 0 8px; }
+p { margin: 0 0 14px; }
+ul, ol { margin: 0 0 14px; padding-left: 22px; }
+li { margin-bottom: 6px; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+code { font: 13px/1.5 var(--mono); background: var(--code-bg); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; margin: 0 0 16px; }
+pre code { background: none; border: 0; padding: 0; font-size: 12.5px; line-height: 1.55; }
+.callout { border: 1px solid var(--line); border-left: 3px solid var(--accent); background: var(--soft); border-radius: 0 8px 8px 0; padding: 14px 18px; margin: 0 0 20px; }
+.callout p:last-child { margin-bottom: 0; }
+.callout .label { font: 600 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 8px; }
+table { border-collapse: collapse; width: 100%; margin: 0 0 18px; font-size: 14.5px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 8px 11px; text-align: left; vertical-align: top; }
+th { background: var(--soft); font-weight: 600; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.ok { color: var(--ok); font-weight: 600; }
+.warn { color: var(--warn); font-weight: 600; }
+figure { margin: 24px 0; }
+figure svg { width: 100%; height: auto; display: block; }
+figcaption { color: var(--muted); font-size: 13.5px; margin-top: 8px; }
+.svgbox { border: 1px solid var(--line); border-radius: 8px; background: var(--soft); padding: 18px; }
+svg text { font-family: var(--mono); font-size: 11px; fill: var(--fg); }
+svg text.t { font-size: 12px; font-weight: 600; }
+svg text.s { fill: var(--muted); font-size: 10px; }
+svg rect.box { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
+svg rect.hl { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.4; }
+svg line, svg path.ln { stroke: var(--muted); stroke-width: 1.2; fill: none; }
+svg path.acc { stroke: var(--accent); stroke-width: 1.4; fill: none; }
+.toc { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+.toc ol { margin: 0; padding-left: 20px; }
+.toc li { margin-bottom: 3px; }
+footer { border-top: 1px solid var(--line); margin-top: 60px; padding-top: 20px; color: var(--muted); font-size: 14px; }
+.small { font-size: 13.5px; color: var(--muted); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 700px) { .grid2 { grid-template-columns: 1fr; } h1 { font-size: 27px; } }
+.card { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; background: var(--bg); }
+.card h4 { margin: 0 0 6px; font-size: 14px; }
+.card p { margin: 0; font-size: 14px; color: var(--muted); }
+
+/* Data colours: one blue hue. --o1..--o4 is an ordered ramp, strongest first. */
+:root { --data: #257de0; --o1: #0e3d7e; --o2: #1b64be; --o3: #338ced; --o4: #6aabf1; --grid: #e6eaef; }
+@media (prefers-color-scheme: dark) {
+  :root { --data: #338ced; --o1: #cce3fd; --o2: #84b9f3; --o3: #338ced; --o4: #1757ac; --grid: #232a33; }
+}
+canvas { display: block; width: 100%; }
+canvas.sq { aspect-ratio: 1 / 1; }
+canvas.play { aspect-ratio: 16 / 9; touch-action: pan-y; }
+@media (max-width: 700px) { canvas.play { aspect-ratio: 1 / 1; } }
+.ctl { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-bottom: 12px; }
+.ctl .lbl, .ctl label { font-size: 13px; color: var(--muted); }
+.ctl label { display: inline-flex; align-items: center; gap: 8px; }
+.ctl input[type=range] { width: 170px; accent-color: var(--accent); }
+.ctl output { font: 12.5px/1 var(--mono); color: var(--fg); min-width: 5ch; text-align: right; }
+.btn {
+  font: inherit; font-size: 13px; line-height: 1.2; font-weight: 500; color: var(--fg);
+  background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer;
+}
+.btn:hover { border-color: var(--muted); }
+.btn { white-space: nowrap; }
+@media (max-width: 700px) { .seg .btn { padding: 6px 8px; } }
+.btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); position: relative; z-index: 1; }
+.btn:focus-visible, canvas:focus-visible, svg:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.seg { display: inline-flex; }
+.seg .btn { border-radius: 0; margin-left: -1px; }
+.seg .btn:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
+.seg .btn:last-child { border-radius: 0 6px 6px 0; }
+.readout { font: 12.5px/1.55 var(--mono); color: var(--muted); margin: 8px 0 0; min-height: 1.55em; }
+.panels4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+@media (max-width: 700px) { .panels4 { grid-template-columns: repeat(2, 1fr); } }
+.panels4 > div, .grid2 > div { min-width: 0; }
+.ptitle { font-size: 14px; font-weight: 600; margin: 0 0 2px; }
+.pnote { font-size: 12.5px; color: var(--muted); margin: 0 0 8px; min-height: 1.6em; }
+.col .ptitle.second { margin-top: 18px; }
+.chart, .maphost { position: relative; }
+.chart svg { touch-action: pan-y; }
+svg line.gl { stroke: var(--grid); stroke-width: 1; }
+svg line.ax { stroke: var(--line); stroke-width: 1; }
+svg line.ref { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }
+svg line.cross { stroke: var(--muted); stroke-width: 1; }
+svg line.now { stroke: var(--fg); stroke-width: 1; opacity: .5; }
+svg path.ser { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+svg path.ser.hot { stroke-width: 3.5; }
+svg circle.dot { stroke: var(--soft); stroke-width: 2; }
+.tip {
+  position: absolute; z-index: 2; display: none; pointer-events: none; white-space: nowrap;
+  background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 6px;
+  padding: 7px 10px; font-size: 12.5px; line-height: 1.5; box-shadow: 0 4px 14px rgba(0,0,0,.12);
+}
+.tip .tt { color: var(--muted); margin-bottom: 2px; }
+.tip .tr { display: flex; align-items: center; gap: 7px; }
+.tip .key { width: 12px; border-top: 2px solid; flex: none; }
+.tip .tn { color: var(--muted); }
+details.tv { margin-top: 12px; font-size: 13.5px; }
+details.tv summary { cursor: pointer; color: var(--muted); width: max-content; }
+details.tv table { margin: 10px 0 0; font-size: 12.5px; background: var(--bg); }
+details.tv td, details.tv th { padding: 4px 9px; white-space: nowrap; }
+.scale { margin-top: 10px; }
+.scale .bar { height: 10px; border-radius: 2px; }
+.scale .ticks { position: relative; height: 16px; margin-top: 3px; font: 10.5px/1.4 var(--mono); color: var(--muted); }
+.scale .ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.scale .ticks span:first-child { transform: none; }
+.scale .ticks span:last-child { transform: translateX(-100%); }
+#mapcv { cursor: crosshair; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>The double pendulum: where chaos starts</h1>
+    <p class="sub">One pendulum hanging from another. Released low, it swings in a pattern that repeats. Released high, it obeys the same laws and cannot be predicted more than a few seconds ahead. Live simulations in this page show how the start position decides which.</p>
+    <div class="chips">
+      <span class="chip hot">Live simulation · drag to set the start</span>
+      <span class="chip">No randomness anywhere</span>
+      <span class="chip">Straight release: chaotic from 79.2°</span>
+      <span class="chip">At 120°: a start error ×4 per second</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<div class="callout">
+  <span class="label">In one paragraph</span>
+  <p>A double pendulum is a pendulum with a second pendulum hanging from its end. Its motion follows from Newton's laws alone: nothing in it is random, and the same start always gives the same motion. Released from a low position it swings in a repeating pattern, and a small error in the start stays small. Released from a high position, the same error multiplies by about 4 every second: two copies whose tips start a nanometre apart are a metre apart 17 seconds later. That is chaos: motion that is fully determined and still unpredictable beyond a short horizon. Which kind of motion you get depends on where the pendulum starts, and the border between the two is sharp in some places and finely tangled in others.</p>
+</div>
+
+<noscript><div class="callout"><span class="label">JavaScript is off</span><p>Every figure on this page is a simulation that runs in the browser. Turn JavaScript on to see them.</p></div></noscript>
+
+<div class="toc">
+  <ol>
+    <li><a href="#machine">The machine</a></li>
+    <li><a href="#four">Four release heights</a></li>
+    <li><a href="#near">Almost the same start</a></li>
+    <li><a href="#onset">Where chaos starts</a></li>
+    <li><a href="#map">Every start at once</a></li>
+    <li><a href="#theory">What this has to do with chaos theory</a></li>
+  </ol>
+</div>
+
+<h2 id="machine"><span class="num">01</span>The machine</h2>
+
+<p>A double pendulum is a pendulum with a second pendulum hanging from its end. In this model both arms are 1 m long and weightless, the two weights are equal, and there is no friction or air.</p>
+<p>Its position is two angles, one per arm, each measured from straight down. Its whole future follows from four numbers: those two angles and how fast each is changing. On this page it is always released from rest, so the two start angles decide everything that follows.</p>
+<p>Drag either weight to a start position and let go, or use the sliders.</p>
+
+<figure id="f-play">
+  <div class="svgbox">
+    <div class="ctl">
+      <div class="seg" role="group" aria-label="Start position presets">
+        <button class="btn" type="button" data-preset="20,20">Low</button>
+        <button class="btn" type="button" data-preset="30,-120">Folded</button>
+        <button class="btn" type="button" data-preset="90,90">Level</button>
+        <button class="btn" type="button" data-preset="120,120">High</button>
+        <button class="btn" type="button" data-preset="179,179">Nearly upright</button>
+      </div>
+      <button class="btn" type="button" data-act="replay">Replay</button>
+      <button class="btn" type="button" data-act="pause">Pause</button>
+    </div>
+    <div class="ctl">
+      <label>Upper arm <input type="range" id="p-a1" min="-180" max="180" step="1" value="120"> <output id="p-o1" for="p-a1">120°</output></label>
+      <label>Lower arm <input type="range" id="p-a2" min="-180" max="180" step="1" value="120"> <output id="p-o2" for="p-a2">120°</output></label>
+    </div>
+    <canvas class="play" role="img" aria-label="A double pendulum swinging from the start position set by the sliders. The path of the lower weight is drawn behind it."></canvas>
+    <p class="readout"></p>
+  </div>
+  <figcaption>The line is the path of the lower weight over the last 12 seconds. The circle is as far as the pendulum can reach.</figcaption>
+</figure>
+
+<p>Press <b>Replay</b> and the motion repeats exactly, however wild it looked. Each instant is computed from the one before it by Newton's laws, and no step involves chance. For equal weights and equal arms of length <i>l</i>, the whole model is two lines:</p>
+<pre><code>2·θ₁″ + θ₂″·cos(θ₁ − θ₂) + θ₂′²·sin(θ₁ − θ₂) + 2·(g/l)·sin θ₁ = 0
+  θ₂″ + θ₁″·cos(θ₁ − θ₂) − θ₁′²·sin(θ₁ − θ₂) +   (g/l)·sin θ₂ = 0</code></pre>
+<p class="small">θ₁ and θ₂ are the angles of the upper and lower arm, a prime is a rate of change, and g is gravity.</p>
+
+<h2 id="four"><span class="num">02</span>Four release heights</h2>
+
+<p>Four copies of the same pendulum, each released with both arms in one straight line. The only difference between them is the release angle.</p>
+
+<figure id="f-four">
+  <div class="svgbox">
+    <div class="ctl">
+      <button class="btn" type="button" data-act="replay">Replay</button>
+      <button class="btn" type="button" data-act="pause">Pause</button>
+    </div>
+    <div class="panels4">
+      <div><p class="ptitle">Released at 30°</p><p class="pnote"></p><canvas class="sq" data-angle="30" role="img" aria-label="Double pendulum released at 30 degrees. The path of its lower weight keeps to a narrow, regular band."></canvas></div>
+      <div><p class="ptitle">Released at 75°</p><p class="pnote"></p><canvas class="sq" data-angle="75" role="img" aria-label="Double pendulum released at 75 degrees. The path of its lower weight is wide and intricate but regular."></canvas></div>
+      <div><p class="ptitle">Released at 85°</p><p class="pnote"></p><canvas class="sq" data-angle="85" role="img" aria-label="Double pendulum released at 85 degrees. The path of its lower weight is irregular."></canvas></div>
+      <div><p class="ptitle">Released at 150°</p><p class="pnote"></p><canvas class="sq" data-angle="150" role="img" aria-label="Double pendulum released at 150 degrees. Both arms tumble over the top and the path of the lower weight fills the whole circle."></canvas></div>
+    </div>
+  </div>
+  <figcaption>The line is the path of the lower weight over the last 30 seconds. The note under each title is the measured growth rate of a start error, from section 04.</figcaption>
+</figure>
+
+<p>At 30° and 75° the lower weight sweeps back and forth along the same narrow band, pass after pass. The motion is a blend of two rhythms. For small swings they are the two arms swinging together, once every 2.62 s, and against each other, once every 1.09 s. A straight release is mostly the first, with a ripple of the second.</p>
+<p>At 85° and 150° no stretch of the motion repeats an earlier one. At 85° the lower arm swings, stalls, and now and then whips over the top: first after 18 seconds, five times in the first minute. At 150° both arms tumble from the start.</p>
+<p>The step from 75° to 85° is small and the change in behaviour is complete. The two kinds of motion differ in more than looks. They differ in what happens to a small error in the start, and the next section measures that.</p>
+
+<h2 id="near"><span class="num">03</span>Almost the same start</h2>
+
+<p>Each box holds 40 pendulums drawn on top of each other. Their starts differ by a hair: each upper arm is turned slightly further than the one before, so that the 40 tips are spread evenly across the distance you choose. The left box is released near 120°, the right box near 20°.</p>
+
+<figure id="f-swarm">
+  <div class="svgbox">
+    <div class="ctl">
+      <span class="lbl">The 40 tips start spread across</span>
+      <div class="seg" role="group" aria-label="Initial spread of the 40 tips">
+        <button class="btn" type="button" data-spread="1e-3" aria-pressed="false">1 mm</button>
+        <button class="btn" type="button" data-spread="1e-6" aria-pressed="true">1 µm</button>
+        <button class="btn" type="button" data-spread="1e-9" aria-pressed="false">1 nm</button>
+      </div>
+      <button class="btn" type="button" data-act="replay">Replay</button>
+      <button class="btn" type="button" data-act="pause">Pause</button>
+    </div>
+    <div class="grid2">
+      <div class="col" data-angle="120">
+        <p class="ptitle">40 pendulums released near 120°</p>
+        <canvas class="sq" role="img" aria-label="Forty double pendulums released near 120 degrees. They move as one for some seconds, then fan out and go separate ways."></canvas>
+        <p class="readout"></p>
+        <p class="ptitle second">Gap between two tips, released near 120°</p>
+        <p class="pnote">Four pairs. Each line starts at the gap marked on the axis.</p>
+        <div class="chart"></div>
+      </div>
+      <div class="col" data-angle="20">
+        <p class="ptitle">40 pendulums released near 20°</p>
+        <canvas class="sq" role="img" aria-label="Forty double pendulums released near 20 degrees. They stay together and look like a single pendulum."></canvas>
+        <p class="readout"></p>
+        <p class="ptitle second">Gap between two tips, released near 20°</p>
+        <p class="pnote">Four pairs. Each line starts at the gap marked on the axis.</p>
+        <div class="chart"></div>
+      </div>
+    </div>
+    <p class="readout" id="sw-fit"></p>
+    <details class="tv"><summary>Show the chart values as a table</summary><div></div></details>
+  </div>
+  <figcaption>Top: the pendulums, replayed every 30 seconds. Bottom: the gap between the tips of two pendulums that start 1 mm, 1 µm, 1 nm and 1 pm apart; each gridline is a factor of 1000, and each point is the largest gap in a quarter of a second. The thick line is the pair at the two ends of the 40 above, and the dot on it follows the animation.</figcaption>
+</figure>
+
+<p>On the right the 40 stay together for as long as you watch. On the left they move as one for a few seconds and then come apart completely, each going its own way.</p>
+<p>The charts say how fast. Near 20° the lines stay level: an error stays about the size it started with. Near 120° every line climbs at the same slope until it runs out of room, and on this scale a steady slope means multiplying by a fixed factor every second. Here the factor is about 4.</p>
+<p>That shape has a consequence. Making the start a thousand times more exact does not make the prediction last a thousand times longer. It moves the line down by one gridline, and buys the same few seconds each time: about 5 seconds per factor of 1000, or 1.7 seconds per extra decimal digit. A start known to one picometre, about a hundredth of the width of an atom, is good for about 22 seconds.</p>
+
+<h2 id="onset"><span class="num">04</span>Where chaos starts</h2>
+
+<p>The growth factor from the last section can be measured for any start. This chart shows it for the straight release at every angle from 1° to 179°.</p>
+
+<figure id="f-rate">
+  <div class="svgbox">
+    <p class="ptitle">How much a start error grows each second, by release angle</p>
+    <p class="pnote">Straight release: both arms start at the same angle. ×1 means no compounding growth.</p>
+    <div class="chart"></div>
+    <details class="tv"><summary>Show the chart values as a table</summary><div></div></details>
+  </div>
+  <figcaption>Dots mark the four releases of section 02. Each value is a largest Lyapunov exponent λ measured over 3000 simulated seconds, shown as the factor e<sup>λ</sup> per second.</figcaption>
+</figure>
+
+<p>Up to 79.1° there is no compounding growth: the factor is ×1.00. At 79.2° it is ×1.8, and it stays above that all the way to 179°. There is no gradual onset. A straight release at 79.1° gives a pendulum that can be predicted for as long as you like, and one a tenth of a degree higher gives a pendulum that cannot.</p>
+<p>Higher is not always wilder. The factor peaks at about ×4.4 near 127° and falls back to ×2.7 by 175°.</p>
+
+<h2 id="map"><span class="num">05</span>Every start at once</h2>
+
+<p>The straight release is one line through the space of all starts. This map covers the whole space. The start angle of the upper arm runs left to right and that of the lower arm bottom to top, on a grid of <span id="map-n">360 × 360</span> starts. Each cell is coloured by how long its pendulum takes before either arm first swings over the top.</p>
+<p>Your browser computes the map when it scrolls into view. All the pendulums run together, and a cell is filled in at the moment its pendulum flips. Click any cell to release that pendulum on the right.</p>
+
+<figure id="f-map">
+  <div class="svgbox">
+    <div class="grid2">
+      <div class="maphost">
+        <p class="ptitle">Time until the first flip, for every start</p>
+        <p class="pnote" id="map-status">Waiting to start</p>
+        <canvas id="mapcv" class="sq" tabindex="0" role="img" aria-label="Map of the time until a double pendulum first flips, for every pair of start angles. A blank lens-shaped region in the middle never flips. Around it are smooth bands where neighbouring starts flip at similar times, and speckled regions where they flip at unrelated times. Arrow keys move the selected start."></canvas>
+        <div class="scale" id="map-scale">
+          <div class="bar"></div>
+          <div class="ticks"></div>
+          <p class="pnote">Time to the first flip, on a log scale. Blank: no flip.</p>
+        </div>
+      </div>
+      <div>
+        <p class="ptitle">The pendulum for the selected start</p>
+        <p class="pnote">Click or tap the map to choose a start.</p>
+        <canvas id="mappend" class="sq" role="img" aria-label="The double pendulum released from the start selected on the map."></canvas>
+        <p class="readout" id="map-read"></p>
+        <div class="ctl" style="margin: 10px 0 0">
+          <button class="btn" type="button" data-act="replay">Replay</button>
+          <button class="btn" type="button" data-act="pause">Pause</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <figcaption>Thin outline: inside it the pendulum has too little energy for either arm to flip. Dashed diagonal: the straight releases of sections 02 to 04. The ring marks the selected start. The map is symmetric about its centre, because mirroring both start angles mirrors the motion.</figcaption>
+</figure>
+
+<p>Three things to read from it.</p>
+<ul>
+  <li><b>The blank lens.</b> Starts in the middle are too low to flip. Inside the thin outline a flip is impossible: the pendulum starts with too little energy to lift either arm over the top. The blank area reaches a little past the outline. Along the diagonal, straight releases from 71° to 79° have the energy to flip and never do, because their motion is regular. On that line the blank ends where the chaos of section 04 begins. Blank does not always mean predictable, though: released with the upper arm hanging straight down and the lower arm at 150°, the pendulum can never flip, and its start error still grows by about ×1.2 each second.</li>
+  <li><b>The smooth bands.</b> Beside the lens and along the left and right edges, neighbouring cells have nearly the same colour. A small change in the start makes a small change in the outcome, so these starts can be predicted, at least as far as the first flip.</li>
+  <li><b>The speckle.</b> Elsewhere, cells one degree apart flip at unrelated times. This is the left box of section 03 seen from above: the outcome depends on details of the start finer than the grid. A finer grid does not smooth it out. It shows more speckle, which is why the full picture is called a fractal.</li>
+</ul>
+
+<h2 id="theory"><span class="num">06</span>What this has to do with chaos theory</h2>
+
+<p>Chaos theory is the study of systems like this one: systems that follow exact rules and are still unpredictable in practice. The double pendulum is one of the simplest machines that shows every part of the idea.</p>
+
+<table>
+  <thead><tr><th>Idea</th><th>What it says</th><th>Where it is on this page</th></tr></thead>
+  <tbody>
+    <tr><td>Determinism</td><td>The present fixes the future. There is no chance in the rules.</td><td>Replay in section 01 repeats the same motion every time.</td></tr>
+    <tr><td>Sensitive dependence on initial conditions</td><td>Two starts that are almost equal end up doing unrelated things. This is the butterfly effect.</td><td>The 40 pendulums near 120° in section 03.</td></tr>
+    <tr><td>Lyapunov exponent</td><td>The rate λ at which a small error compounds: it grows as e<sup>λt</sup>. Chaos means λ is above zero.</td><td>The slope of the lines in section 03, about 1.4 per second near 120°. The chart in section 04 is e<sup>λ</sup> for every release angle.</td></tr>
+    <tr><td>Prediction horizon</td><td>A prediction lasts about ln(tolerance ÷ start error) ÷ λ. Precision enters only through a logarithm.</td><td>The even spacing of the lines in section 03: 1000 times the precision buys about 5 seconds.</td></tr>
+    <tr><td>Order and chaos side by side</td><td>The same system can be regular for some starts and chaotic for others.</td><td>Regular up to 79.1° and chaotic from 79.2° in section 04; smooth and speckled regions in section 05.</td></tr>
+    <tr><td>Fractal structure</td><td>The set of starts that lead to a given outcome can be tangled at every scale.</td><td>The speckle in section 05.</td></tr>
+  </tbody>
+</table>
+
+<h3>What chaos is not</h3>
+<ul>
+  <li><b>Not randomness.</b> Nothing here rolls dice. The unpredictability comes from the growth of whatever error the start already had.</li>
+  <li><b>Not complexity.</b> The Folded preset in section 01 (upper arm 30°, lower arm −120°) traces a path that looks tangled, and its start error does not compound. The test for chaos is whether errors compound, not how the motion looks.</li>
+  <li><b>Not everywhere.</b> One machine, one set of laws: regular below 79.2° and chaotic above, for the straight release. Whether a system is chaotic can depend on where it starts.</li>
+  <li><b>Not unbounded.</b> A chaotic pendulum stays inside its circle and keeps the energy it started with. What grows is the difference between two copies, and only until they are as far apart as the circle allows.</li>
+  <li><b>Not forever, in a real pendulum.</b> Friction drains energy. A real double pendulum released from high tumbles for a while, sinks into the regular range, and ends as an ordinary swing. This model has no friction, so it never settles.</li>
+</ul>
+
+<h3>Beyond pendulums</h3>
+<p>Henri Poincaré met the same behaviour around 1890 in the motion of three bodies under gravity. Edward Lorenz met it in 1961 in a small computer model of the weather: he restarted a run from a printout rounded to three decimals, and the new forecast drifted away from the old one. His 1963 paper, <i>Deterministic Nonperiodic Flow</i>, is the usual starting point of chaos theory, and the title of a talk he gave in 1972 supplied the butterfly.</p>
+<p>The weather is the pendulum of section 03 on a slower clock. Errors in the state of the atmosphere compound over days instead of fractions of a second, which is why forecasts are useful for a week or two, and why better measurements extend them slowly.</p>
+
+<footer>
+  <p>Model: two point masses of equal weight on two weightless rigid arms of 1 m, gravity 9.81 m/s², no friction, released from rest. The equations of motion are the two lines in section 01, integrated with fixed-step fourth-order Runge–Kutta at 240 steps per simulated second. Checks made on this integrator: the two small-swing periods match theory, 2π·√(l/((2 ∓ √2)·g)), to five digits; energy drifts by less than 0.002% over 120 s for the wildest starts tested.</p>
+  <p>Everything is computed in your browser except the growth rates in section 04. Those are largest Lyapunov exponents by Benettin's method (two copies 10<sup>−8</sup> apart, rescaled every 0.1 s, 3000 s per angle), computed ahead of time with the same integrator and stored in the page. The same method at steps of 0.1° puts the onset between 79.1° and 79.2°. Straight releases from 71.0° to 79.1° were also run for 3000 s each, and none flipped. The same measurement gives no compounding growth for the Folded start of section 01, and about ×1.2 per second for the start at 0° and 150° mentioned in section 05, which did not flip in 9000 s.</p>
+  <p>The map uses one pendulum per cell and stops after 30 simulated seconds; half of the cells are filled in by symmetry. Individual cells in the speckled regions depend on rounding and on the step size: halving the step rate changes the flip time of about 5% of the cells that flip.</p>
+  <p>Source: this page is one self-contained file, <a href="https://github.com/carlushuang/gcnasm/blob/gh-pages/double-pendulum.html">double-pendulum.html</a>. More notes: <a href="index.html">gcnasm notes</a>.</p>
+</footer>
+
+</div>
+
+<script>
+(() => {
+'use strict';
+
+const PI = Math.PI, RAD = PI / 180, G = 9.81, STEPS = 240, DT = 1 / STEPS;
+const $ = (s, e = document) => e.querySelector(s);
+const $$ = (s, e = document) => Array.from(e.querySelectorAll(s));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const narrow = matchMedia('(max-width: 700px)').matches;
+
+// Largest Lyapunov exponent (1/s) for a straight release at 1°, 2°, ... 179°. See the footer.
+const LYAP = [0.0006,0.0006,0.0007,0.001,0.0012,0.0014,0.0014,0.0015,0.0015,0.0013,0.0016,0.0018,0.0018,0.0017,0.0018,0.002,0.0019,0.0015,0.002,0.002,0.0017,0.0021,0.0021,0.0019,0.0021,0.0023,0.0022,0.0018,0.0021,0.0022,0.0021,0.002,0.0021,0.0024,0.0022,0.0024,0.0023,0.0023,0.0023,0.0024,0.0024,0.0022,0.0022,0.0023,0.0023,0.0024,0.0023,0.0023,0.0023,0.0025,0.0024,0.0024,0.0024,0.0025,0.0025,0.0026,0.0024,0.0024,0.0026,0.0026,0.0025,0.0024,0.0025,0.0025,0.0026,0.0024,0.0025,0.0025,0.0027,0.0027,0.0026,0.0025,0.0026,0.0026,0.0026,0.0029,0.0026,0.0029,0.0028,0.6035,0.6733,0.7025,0.7179,0.7787,0.8398,0.814,0.8141,0.8622,0.8828,0.9379,0.9185,0.987,0.9912,0.9969,1.0476,1.0545,1.0858,1.1201,1.1122,1.1285,1.1497,1.1722,1.176,1.1903,1.2068,1.1953,1.22,1.2042,1.2311,1.2642,1.2806,1.3154,1.3312,1.319,1.3483,1.3823,1.4011,1.3633,1.4144,1.3833,1.4282,1.4596,1.4336,1.4317,1.426,1.4626,1.4916,1.4807,1.4665,1.416,1.4344,1.4199,1.4333,1.4078,1.4229,1.4097,1.3815,1.4106,1.3693,1.368,1.3298,1.3181,1.356,1.31,1.3121,1.3243,1.3496,1.3252,1.3355,1.3041,1.2952,1.2842,1.2995,1.2497,1.2652,1.2952,1.2809,1.2447,1.1943,1.1825,1.1904,1.2041,1.1714,1.1207,1.1205,1.1041,1.0777,1.0627,1.0233,1.0004,1.0457,1.0031,1.0025,0.9973,0.9888,1.0201,0.9843,1.0052,0.9768];
+
+/* ---------- physics: equal point masses on two weightless 1 m arms, angles from straight down ---------- */
+
+let A1 = 0, A2 = 0;
+function accel(t1, t2, w1, w2) {
+  const s1 = Math.sin(t1), c1 = Math.cos(t1), s2 = Math.sin(t2), c2 = Math.cos(t2);
+  const sd = s1 * c2 - c1 * s2, cd = c1 * c2 + s1 * s2; // sin and cos of (t1 - t2)
+  A1 = (-2 * G * s1 + G * s2 * cd - sd * (w2 * w2 + w1 * w1 * cd)) / (2 - cd * cd);
+  A2 = -A1 * cd + w1 * w1 * sd - G * s2;
+}
+
+// One Runge-Kutta step of pendulum i. S holds 4 numbers per pendulum: angle 1, angle 2, and their rates.
+function step(S, i) {
+  const o = 4 * i, h = DT, t1 = S[o], t2 = S[o + 1], w1 = S[o + 2], w2 = S[o + 3];
+  accel(t1, t2, w1, w2);
+  const k1a = A1, k1b = A2, w1b = w1 + 0.5 * h * k1a, w2b = w2 + 0.5 * h * k1b;
+  accel(t1 + 0.5 * h * w1, t2 + 0.5 * h * w2, w1b, w2b);
+  const k2a = A1, k2b = A2, w1c = w1 + 0.5 * h * k2a, w2c = w2 + 0.5 * h * k2b;
+  accel(t1 + 0.5 * h * w1b, t2 + 0.5 * h * w2b, w1c, w2c);
+  const k3a = A1, k3b = A2, w1d = w1 + h * k3a, w2d = w2 + h * k3b;
+  accel(t1 + h * w1c, t2 + h * w2c, w1d, w2d);
+  S[o] = t1 + h / 6 * (w1 + 2 * w1b + 2 * w1c + w1d);
+  S[o + 1] = t2 + h / 6 * (w2 + 2 * w2b + 2 * w2c + w2d);
+  S[o + 2] = w1 + h / 6 * (k1a + 2 * k2a + 2 * k3a + A1);
+  S[o + 3] = w2 + h / 6 * (k1b + 2 * k2b + 2 * k3b + A2);
+}
+
+// Distance in metres between the tips of pendulums i and j, written so that it stays exact for tiny gaps.
+function tipGap(S, i, j) {
+  const a = 4 * i, b = 4 * j;
+  const m1 = (S[a] + S[b]) / 2, d1 = Math.sin((S[a] - S[b]) / 2);
+  const m2 = (S[a + 1] + S[b + 1]) / 2, d2 = Math.sin((S[a + 1] - S[b + 1]) / 2);
+  return 2 * Math.hypot(Math.cos(m1) * d1 + Math.cos(m2) * d2, Math.sin(m1) * d1 + Math.sin(m2) * d2);
+}
+
+/* ---------- formatting ---------- */
+
+const num = v => v >= 9.95 ? v.toFixed(0) : v >= 0.995 ? v.toFixed(1) : v.toPrecision(2);
+function fmtLen(m) {
+  for (const [f, u] of [[1, 'm'], [1e-2, 'cm'], [1e-3, 'mm'], [1e-6, 'µm'], [1e-9, 'nm']]) if (m >= f) return num(m / f) + ' ' + u;
+  return num(m / 1e-12) + ' pm';
+}
+const deg = (d, n = 0) => (d < 0 ? '\u2212' : '') + Math.abs(d).toFixed(n) + '°';
+const wrapDeg = d => { d %= 360; return d > 180 ? d - 360 : d < -180 ? d + 360 : d; };
+const setText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+
+/* ---------- theme ---------- */
+
+// Blue ramp, light to dark. Strength 0..1 maps onto it so that the weak end recedes toward the surface.
+const RAMP = ['cce3fd', 'b6d5f8', '9dc8f7', '84b9f3', '6aabf1', '519ced', '338ced', '257de0', '2370cd', '1b64be', '1757ac', '0f4a96', '0e3d7e']
+  .map(h => [0, 2, 4].map(k => parseInt(h.slice(k, k + 2), 16)));
+const LUT = new Uint8Array(256 * 3);
+const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+const themeHooks = [];
+let C = {};
+function readTheme() {
+  const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
+  C = { fg: v('--fg'), muted: v('--muted'), line: v('--line'), soft: v('--soft'), data: v('--data'), dark: darkQuery.matches };
+  for (let k = 0; k < 256; k++) {
+    const u = k / 255, x = (C.dark ? 1 - u : u) * (RAMP.length - 1), a = Math.min(RAMP.length - 2, Math.floor(x)), f = x - a;
+    for (let c = 0; c < 3; c++) LUT[3 * k + c] = Math.round(RAMP[a][c] + (RAMP[a + 1][c] - RAMP[a][c]) * f);
+  }
+}
+const lutIndex = u => 3 * Math.round(Math.max(0, Math.min(1, u)) * 255);
+const rgb = u => { const k = lutIndex(u); return `rgb(${LUT[k]},${LUT[k + 1]},${LUT[k + 2]})`; };
+
+/* ---------- canvases and the animation loop ---------- */
+
+const MONO = '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+function fit(cv) {
+  const r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.round(r.width), h = Math.round(r.height), bw = Math.round(w * dpr), bh = Math.round(h * dpr);
+  if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { w, h, ctx };
+}
+
+// Figures only run while they are on screen.
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+  for (const e of entries) { const o = e.target.__vis; o.visible = e.isIntersecting; if (o.visible) o.dirty = true; }
+}, { rootMargin: '60px' }) : null;
+const watched = [];
+function watch(el, o) { o.visible = !io; el.__vis = o; watched.push(o); if (io) io.observe(el); }
+
+const scenes = [], tickers = [];
+
+// One canvas holding one or more pendulums that share a pivot.
+class Scene {
+  constructor(cv, o = {}) {
+    this.cv = cv; this.n = 0; this.S = null; this.S0 = null; this.geo = null;
+    this.acc = 0; this.steps = 0; this.playing = !reduced; this.held = false; this.dirty = true;
+    this.swarm = !!o.swarm; this.loop = o.loop || 0;
+    this.cap = Math.round((o.trail || 0) * STEPS / 2); this.T = this.cap ? new Float32Array(2 * this.cap) : null; this.tn = 0; this.th = 0;
+    this.onStep = null; this.onFrame = null; this.onReset = null;
+    scenes.push(this); watch(cv, this);
+  }
+  setStarts(list) {
+    this.n = list.length; this.S0 = new Float64Array(4 * this.n); this.S = new Float64Array(4 * this.n);
+    list.forEach((p, i) => { this.S0[4 * i] = p[0]; this.S0[4 * i + 1] = p[1]; });
+    this.reset();
+  }
+  reset() {
+    this.S.set(this.S0); this.acc = 0; this.steps = 0; this.tn = 0; this.th = 0; this.dirty = true;
+    if (this.T) this.mark();
+    if (this.onReset) this.onReset(this);
+  }
+  get time() { return this.steps * DT; }
+  mark() { // record where the tip of the first pendulum is, in metres from the pivot
+    const S = this.S, p = 2 * this.th;
+    this.T[p] = Math.sin(S[0]) + Math.sin(S[1]); this.T[p + 1] = Math.cos(S[0]) + Math.cos(S[1]);
+    this.th = (this.th + 1) % this.cap; if (this.tn < this.cap) this.tn++;
+  }
+  advance(dt) {
+    this.acc += dt;
+    let k = Math.floor(this.acc * STEPS); this.acc -= k * DT;
+    for (; k > 0; k--) {
+      for (let i = 0; i < this.n; i++) step(this.S, i);
+      this.steps++;
+      if (this.T && this.steps % 2 === 0) this.mark();
+      if (this.onStep) this.onStep(this);
+      if (this.loop && this.steps >= this.loop * STEPS) { this.reset(); break; }
+    }
+  }
+  pts(i) { // pixel positions of the two weights of pendulum i
+    const g = this.geo, S = this.S, x1 = g.cx + g.sc * Math.sin(S[4 * i]), y1 = g.cy + g.sc * Math.cos(S[4 * i]);
+    return [x1, y1, x1 + g.sc * Math.sin(S[4 * i + 1]), y1 + g.sc * Math.cos(S[4 * i + 1])];
+  }
+  draw() {
+    const { w, h, ctx } = fit(this.cv);
+    if (!w || !h) return;
+    const cx = w / 2, cy = h / 2, sc = Math.min(w, h) * 0.46 / 2, TAU = 2 * PI;
+    this.geo = { cx, cy, sc };
+    ctx.clearRect(0, 0, w, h);
+    ctx.lineWidth = 1; ctx.strokeStyle = C.line;
+    ctx.beginPath(); ctx.arc(cx, cy, 2 * sc, 0, TAU); ctx.stroke();
+
+    if (this.T && this.tn > 1) { // path of the tip, oldest part faintest
+      const n = this.tn, cap = this.cap, T = this.T, first = (this.th - n + cap) % cap, B = 14;
+      ctx.strokeStyle = C.data; ctx.lineWidth = 1.25; ctx.lineJoin = 'round';
+      for (let b = 0; b < B; b++) {
+        const i0 = Math.floor(n * b / B), i1 = Math.min(n - 1, Math.floor(n * (b + 1) / B));
+        if (i1 <= i0) continue;
+        ctx.globalAlpha = 0.12 + 0.78 * Math.pow((b + 1) / B, 1.6);
+        ctx.beginPath();
+        for (let i = i0; i <= i1; i++) {
+          const p = 2 * ((first + i) % cap), x = cx + sc * T[p], y = cy + sc * T[p + 1];
+          if (i === i0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (this.swarm) {
+      ctx.lineWidth = 1;
+      for (let i = 0; i < this.n; i++) {
+        const p = this.pts(i), col = rgb(0.33 + 0.67 * i / (this.n - 1));
+        ctx.strokeStyle = col; ctx.fillStyle = col;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(p[0], p[1]); ctx.lineTo(p[2], p[3]); ctx.stroke();
+        ctx.beginPath(); ctx.arc(p[0], p[1], 1.8, 0, TAU); ctx.arc(p[2], p[3], 2.6, 0, TAU); ctx.fill();
+      }
+    } else {
+      const p = this.pts(0), r = Math.max(4, Math.min(8, sc * 0.085));
+      ctx.strokeStyle = C.fg; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(p[0], p[1]); ctx.lineTo(p[2], p[3]); ctx.stroke();
+      for (let k = 0; k < 4; k += 2) {
+        ctx.fillStyle = C.soft; ctx.beginPath(); ctx.arc(p[k], p[k + 1], r + 2, 0, TAU); ctx.fill();
+        ctx.fillStyle = C.data; ctx.beginPath(); ctx.arc(p[k], p[k + 1], r, 0, TAU); ctx.fill();
+      }
+    }
+    ctx.fillStyle = C.muted; ctx.beginPath(); ctx.arc(cx, cy, 3, 0, TAU); ctx.fill();
+  }
+}
+
+// Replay and Pause buttons of a figure.
+function wire(fig, list) {
+  const pause = $('[data-act=pause]', fig), replay = $('[data-act=replay]', fig);
+  const sync = () => { pause.textContent = list[0].playing ? 'Pause' : 'Play'; };
+  pause.addEventListener('click', () => { const p = !list[0].playing; list.forEach(s => { s.playing = p; }); sync(); });
+  replay.addEventListener('click', () => { list.forEach(s => { s.reset(); s.playing = true; }); sync(); });
+  sync();
+  return sync;
+}
+
+/* ---------- line charts (SVG) ---------- */
+
+const NS = 'http://www.w3.org/2000/svg';
+function mk(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  parent.appendChild(e);
+  return e;
+}
+
+function lineChart(box, o) {
+  const W = o.W, H = o.H, m = { l: 44, r: 16, t: 14, b: 36 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const f = o.y.log ? Math.log10 : v => v, y0 = f(o.y.min), y1 = f(o.y.max);
+  const X = v => m.l + (v - o.x.min) / (o.x.max - o.x.min) * pw;
+  const Y = v => m.t + ph * (1 - (f(Math.min(Math.max(v, o.y.min), o.y.max)) - y0) / (y1 - y0));
+  const svg = mk('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': o.label, tabindex: '0' }, box);
+
+  for (const [v, t] of o.y.ticks) {
+    mk('line', { class: 'gl', x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) }, svg);
+    mk('text', { class: 's', x: m.l - 6, y: Y(v) + 3.5, 'text-anchor': 'end' }, svg, t);
+  }
+  for (const [v, t] of o.x.ticks) {
+    mk('line', { class: 'ax', x1: X(v), x2: X(v), y1: m.t + ph, y2: m.t + ph + 4 }, svg);
+    mk('text', { class: 's', x: X(v), y: m.t + ph + 16, 'text-anchor': 'middle' }, svg, t);
+  }
+  mk('line', { class: 'ax', x1: m.l, x2: W - m.r, y1: m.t + ph, y2: m.t + ph }, svg);
+  mk('text', { class: 's', x: m.l + pw / 2, y: H - 4, 'text-anchor': 'middle' }, svg, o.x.title);
+  for (const r of o.hrefs || []) {
+    mk('line', { class: 'ref', x1: m.l, x2: W - m.r, y1: Y(r.y), y2: Y(r.y) }, svg);
+    mk('text', { class: 's', x: W - m.r - 2, y: Y(r.y) - 5, 'text-anchor': 'end' }, svg, r.text);
+  }
+  for (const r of o.vrefs || []) {
+    mk('line', { class: 'ref', x1: X(r.x), x2: X(r.x), y1: m.t, y2: m.t + ph }, svg);
+    mk('text', { class: 's', x: X(r.x) + 6, y: m.t + 9 }, svg, r.text);
+  }
+  const paths = o.series.map(s => mk('path', { class: 'ser', style: `stroke:${s.color}`,
+    d: 'M' + s.pts.map(p => `${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join('L') }, svg));
+  for (const p of o.dots || []) mk('circle', { class: 'dot', style: `fill:${o.series[0].color}`, cx: X(p[0]), cy: Y(p[1]), r: 4 }, svg);
+  const now = mk('line', { class: 'now', y1: m.t, y2: m.t + ph, visibility: 'hidden' }, svg);
+  const nowDot = mk('circle', { class: 'dot', r: 4.5, visibility: 'hidden' }, svg);
+  const cross = mk('line', { class: 'cross', y1: m.t, y2: m.t + ph, visibility: 'hidden' }, svg);
+  const hit = mk('rect', { x: m.l, y: m.t, width: pw, height: ph, fill: 'transparent' }, svg);
+  const tip = document.createElement('div'); tip.className = 'tip'; box.appendChild(tip);
+
+  const xs = o.series[0].pts;
+  let idx = xs.length >> 1, hot = 0;
+  const nearest = xv => { let b = 0, bd = Infinity; for (let i = 0; i < xs.length; i++) { const d = Math.abs(xs[i][0] - xv); if (d < bd) { bd = d; b = i; } } return b; };
+
+  function show(i) {
+    idx = Math.max(0, Math.min(xs.length - 1, i));
+    const x = X(xs[idx][0]);
+    cross.setAttribute('x1', x); cross.setAttribute('x2', x); cross.setAttribute('visibility', 'visible');
+    tip.textContent = '';
+    const tt = document.createElement('div'); tt.className = 'tt'; tt.textContent = o.fmtX(xs[idx][0]); tip.appendChild(tt);
+    for (const s of o.series) {
+      const row = document.createElement('div'), key = document.createElement('span'), val = document.createElement('b'), name = document.createElement('span');
+      row.className = 'tr'; key.className = 'key'; key.style.borderTopColor = s.color; name.className = 'tn';
+      val.textContent = o.fmtY(s.pts[idx][1]); name.textContent = s.name;
+      row.append(key, val, name); tip.appendChild(row);
+    }
+    tip.style.display = 'block';
+    const sr = svg.getBoundingClientRect(), br = box.getBoundingClientRect(), px = sr.left - br.left + x * sr.width / W;
+    const left = px + 14 + tip.offsetWidth > br.width ? px - 14 - tip.offsetWidth : px + 14;
+    tip.style.left = Math.max(0, left) + 'px'; tip.style.top = (sr.top - br.top + 6) + 'px';
+  }
+  function hide() { cross.setAttribute('visibility', 'hidden'); tip.style.display = 'none'; }
+  function point(e) { const sr = svg.getBoundingClientRect(); show(nearest(o.x.min + ((e.clientX - sr.left) * W / sr.width - m.l) / pw * (o.x.max - o.x.min))); }
+  hit.addEventListener('pointermove', point); hit.addEventListener('pointerdown', point); hit.addEventListener('pointerleave', hide);
+  svg.addEventListener('focus', () => show(idx)); svg.addEventListener('blur', hide);
+  svg.addEventListener('keydown', e => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (d) { show(idx + d * (e.shiftKey ? 10 : 1)); e.preventDefault(); }
+  });
+
+  return {
+    highlight(k) { hot = k; paths.forEach((p, i) => p.classList.toggle('hot', i === k)); nowDot.style.fill = o.series[k].color; },
+    setNow(x) { // a marker that rides the highlighted line
+      const x1 = X(x), p = o.series[hot].pts[nearest(x)];
+      now.setAttribute('x1', x1); now.setAttribute('x2', x1); now.setAttribute('visibility', 'visible');
+      nowDot.setAttribute('cx', x1); nowDot.setAttribute('cy', Y(p[1])); nowDot.setAttribute('visibility', 'visible');
+    },
+  };
+}
+
+function fillTable(host, head, rows) {
+  const t = document.createElement('table'), hr = t.createTHead().insertRow(), body = t.createTBody();
+  head.forEach(h => { const th = document.createElement('th'); th.textContent = h; hr.appendChild(th); });
+  rows.forEach(r => { const row = body.insertRow(); r.forEach((c, i) => { const td = row.insertCell(); td.textContent = c; if (i) td.className = 'num'; }); });
+  host.appendChild(t);
+}
+
+/* ---------- 01: one pendulum, any start ---------- */
+
+function initPlay() {
+  const fig = $('#f-play'), cv = $('canvas', fig), out = $('.readout', fig), sc = new Scene(cv, { trail: 12 });
+  const sl = [$('#p-a1'), $('#p-a2')], ou = [$('#p-o1'), $('#p-o2')], presets = $$('[data-preset]', fig);
+  const sync = wire(fig, [sc]);
+  let a = [120, 120], grab = 0;
+
+  function setStart(a1, a2) {
+    a = [wrapDeg(a1), wrapDeg(a2)];
+    a.forEach((v, k) => { sl[k].value = v; ou[k].textContent = deg(v); });
+    presets.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.preset === a.join(','))));
+    sc.setStarts([[a[0] * RAD, a[1] * RAD]]);
+  }
+  const release = () => { sc.held = false; sc.playing = true; sync(); };
+  sc.onFrame = () => setText(out, sc.held ? 'Let go to release' : `${sc.time.toFixed(1)} s after release`);
+
+  presets.forEach(b => b.addEventListener('click', () => { const v = b.dataset.preset.split(','); setStart(+v[0], +v[1]); release(); }));
+  sl.forEach((s, k) => {
+    s.addEventListener('input', () => { const v = a.slice(); v[k] = +s.value; setStart(v[0], v[1]); sc.held = true; });
+    s.addEventListener('change', release);
+  });
+
+  // Dragging a weight: 1 = upper, 2 = lower, 0 = neither.
+  function hit(e) {
+    if (!sc.geo) return 0;
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, p = sc.pts(0);
+    const d1 = Math.hypot(x - p[0], y - p[1]), d2 = Math.hypot(x - p[2], y - p[3]);
+    return Math.min(d1, d2) > 28 ? 0 : d2 <= d1 ? 2 : 1;
+  }
+  function drag(e) {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, g = sc.geo;
+    if (grab === 1) setStart(Math.round(Math.atan2(x - g.cx, y - g.cy) / RAD), a[1]);
+    else { const p = sc.pts(0); setStart(a[0], Math.round(Math.atan2(x - p[0], y - p[1]) / RAD)); }
+    sc.held = true;
+  }
+  cv.addEventListener('pointerdown', e => {
+    grab = hit(e);
+    if (!grab) return;
+    cv.setPointerCapture(e.pointerId);
+    setStart(Math.round(wrapDeg(sc.S[0] / RAD)), Math.round(wrapDeg(sc.S[1] / RAD))); // freeze where it is now
+    sc.held = true; drag(e); e.preventDefault();
+  });
+  cv.addEventListener('pointermove', e => { if (grab) drag(e); else cv.style.cursor = hit(e) ? 'grab' : ''; });
+  const drop = () => { if (grab) { grab = 0; release(); } };
+  cv.addEventListener('pointerup', drop); cv.addEventListener('pointercancel', drop);
+  cv.addEventListener('touchstart', e => { if (hit(e.touches[0])) e.preventDefault(); }, { passive: false }); // drag the weight, not the page
+
+  setStart(a[0], a[1]);
+}
+
+/* ---------- 02: four release heights ---------- */
+
+function initFour() {
+  const fig = $('#f-four');
+  const list = $$('canvas', fig).map(cv => {
+    const s = new Scene(cv, { trail: 30 }), ang = +cv.dataset.angle, f = Math.exp(LYAP[ang - 1]);
+    s.setStarts([[ang * RAD, ang * RAD]]);
+    $('.pnote', cv.parentNode).textContent = f < 1.02 ? 'A start error does not compound' : `A start error grows ×${f.toFixed(1)} each second`;
+    return s;
+  });
+  wire(fig, list);
+}
+
+/* ---------- 03: almost the same start ---------- */
+
+function initSwarm() {
+  const fig = $('#f-swarm'), N = 40, T = 30, WIN = STEPS / 4;
+  const GAPS = [1e-3, 1e-6, 1e-9, 1e-12], NAMES = ['1 mm', '1 µm', '1 nm', '1 pm'];
+  let spread = 1e-6;
+  const cols = $$('.col', fig).map(el => ({ el, a: +el.dataset.angle * RAD, name: el.dataset.angle + '°' }));
+
+  for (const c of cols) {
+    // Two pendulums a tiny gap apart, for each of the four gaps: the largest gap in every quarter second.
+    c.series = GAPS.map(g => {
+      const S = new Float64Array([c.a, c.a, 0, 0, c.a + g, c.a, 0, 0]), pts = [[0, g]], cross = {};
+      for (let w = 0; w < T * 4; w++) {
+        let mx = 0;
+        for (let k = 0; k < WIN; k++) {
+          step(S, 0); step(S, 1);
+          const d = tipGap(S, 0, 1);
+          if (d > mx) mx = d;
+          for (const th of [1e-11, 1e-2, 1]) if (!(th in cross) && d >= th) cross[th] = (w * WIN + k + 1) * DT;
+        }
+        pts.push([(w + 0.5) / 4, mx]);
+      }
+      return { g, pts, cross };
+    });
+    c.chart = lineChart($('.chart', c.el), {
+      W: narrow ? 330 : 400, H: narrow ? 270 : 290, label: `Line chart of the gap between the tips of two pendulums released near ${c.name}, for four starting gaps, over 30 seconds.`,
+      x: { min: 0, max: T, ticks: [0, 5, 10, 15, 20, 25, 30].map(v => [v, String(v)]), title: 'seconds after release' },
+      y: { min: 1e-13, max: 60, log: true, ticks: [[1e-12, '1 pm'], [1e-9, '1 nm'], [1e-6, '1 µm'], [1e-3, '1 mm'], [1, '1 m']] },
+      series: c.series.map((s, k) => ({ name: `started ${NAMES[k]} apart`, color: `var(--o${k + 1})`, pts: s.pts })),
+      hrefs: [{ y: 4, text: '4 m: as far apart as two tips can get' }],
+      fmtX: t => t === 0 ? 'At release' : `About ${t.toFixed(1)} s after release`, fmtY: fmtLen,
+    });
+    c.scene = new Scene($('canvas', c.el), { swarm: true, loop: T });
+    c.read = $('.readout', c.el);
+    c.scene.onFrame = s => {
+      setText(c.read, `${s.time.toFixed(1)} s · tips now spread across ${fmtLen(tipGap(s.S, 0, N - 1))}`);
+      c.chart.setNow(s.time);
+    };
+  }
+
+  function restart() {
+    for (const c of cols) {
+      c.scene.setStarts(Array.from({ length: N }, (_, k) => [c.a + spread * k / (N - 1), c.a]));
+      c.chart.highlight(GAPS.indexOf(spread));
+    }
+  }
+  const sync = wire(fig, cols.map(c => c.scene));
+  $$('[data-spread]', fig).forEach(b => b.addEventListener('click', () => {
+    spread = +b.dataset.spread;
+    $$('[data-spread]', fig).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    restart(); cols.forEach(c => { c.scene.playing = true; }); sync();
+  }));
+  restart();
+
+  // What the two charts say, in numbers.
+  const hi = cols[0].series, lo = cols[1].series, c = hi[3].cross, sec = v => v === undefined ? 'not within 30' : v.toFixed(1);
+  const rate = c[1e-2] && c[1e-11] ? Math.exp(Math.log(1e-2 / 1e-11) / (c[1e-2] - c[1e-11])) : NaN;
+  const worst = Math.max(...lo.map(s => Math.max(...s.pts.map(p => p[1])) / s.g));
+  $('#sw-fit').textContent = `Near ${cols[0].name}: the pair that starts 1 pm apart multiplies its gap by ${rate.toFixed(1)} every second on the way from 10 pm to 1 cm. ` +
+    `The four pairs first reach 1 m after ${hi.map(s => sec(s.cross[1])).join(' s, ')} s. ` +
+    `Near ${cols[1].name}: in 30 s no pair gets further than ${worst.toFixed(1)} times its starting gap.`;
+
+  const rows = [];
+  for (let t = 0; t <= T; t += 2.5) rows.push([t === 0 ? 'release' : `${t} s`, ...cols.flatMap(col => col.series.map(s => fmtLen(s.pts[t * 4][1])))]);
+  fillTable($('details.tv div', fig), ['Time', ...cols.flatMap(col => NAMES.map(n => `${col.name}: ${n} apart`))], rows);
+}
+
+/* ---------- 04: growth rate by release angle ---------- */
+
+function initRate() {
+  const fig = $('#f-rate'), pts = LYAP.map((l, i) => [i + 1, Math.exp(l)]);
+  const fmt = v => v < 1.02 ? '×1.00' : `×${v.toFixed(2)}`;
+  lineChart($('.chart', fig), {
+    W: narrow ? 360 : 860, H: narrow ? 270 : 300, label: 'Line chart of how much a start error grows each second against release angle. It is 1 up to 79 degrees, jumps to 1.8 at 79.2 degrees, peaks at 4.4 near 127 degrees and falls to 2.7 at 175 degrees.',
+    x: { min: 0, max: 180, ticks: [0, 30, 60, 90, 120, 150, 180].map(v => [v, v + '°']), title: 'release angle of both arms' },
+    y: { min: 1, max: 5, ticks: [1, 2, 3, 4, 5].map(v => [v, '×' + v]) },
+    series: [{ name: 'per second', color: 'var(--data)', pts }],
+    vrefs: [{ x: 79.15, text: 'chaos starts at 79.2°' }],
+    dots: [30, 75, 85, 150].map(a => pts[a - 1]),
+    fmtX: a => `Released at ${a}°`, fmtY: fmt,
+  });
+  fillTable($('details.tv div', fig), ['Release angle', 'Growth of a start error per second'],
+    pts.filter(p => p[0] % 5 === 0 || (p[0] >= 78 && p[0] <= 82)).map(p => [p[0] + '°', fmt(p[1])]));
+}
+
+/* ---------- 05: the map of every start ---------- */
+
+function initMap() {
+  const fig = $('#f-map'), cv = $('#mapcv'), host = cv.parentNode, status = $('#map-status'), read = $('#map-read');
+  const N = narrow ? 180 : 360, NN = N * N, HALF = N / 2, TMAX = 30, TLO = 0.3;
+  const ang = i => -PI + (i + 0.5) * 2 * PI / N, cellDeg = i => -180 + (i + 0.5) * 360 / N;
+  $('#map-n').textContent = `${N} × ${N}`;
+
+  // tf[cell]: time of the first flip, 0 = none so far, -1 = cannot flip. Cell k and cell NN-1-k are mirror images.
+  const S = new Float64Array(4 * N * HALF), tf = new Float32Array(NN), active = new Int32Array(N * HALF);
+  const off = document.createElement('canvas'); off.width = off.height = N;
+  const octx = off.getContext('2d'), img = octx.createImageData(N, N), px = img.data;
+  let na = 0, flipped = 0, forbidden = 0, stepsDone = 0, done = false, geo = null, sel = [0, 0], flip = null;
+  const vis = { dirty: true }; watch(cv, vis);
+
+  for (let j = 0; j < HALF; j++) for (let i = 0; i < N; i++) {
+    const k = j * N + i;
+    S[4 * k] = ang(i); S[4 * k + 1] = ang(j);
+    if (2 * Math.cos(ang(i)) + Math.cos(ang(j)) > 1) { tf[k] = tf[NN - 1 - k] = -1; forbidden++; } else active[na++] = k;
+  }
+
+  function paint(k) {
+    const i = k % N, j = (k - i) / N, p = 4 * ((N - 1 - j) * N + i), t = tf[k];
+    if (t > 0) {
+      const q = lutIndex(1 - Math.log(Math.max(t, TLO) / TLO) / Math.log(TMAX / TLO));
+      px[p] = LUT[q]; px[p + 1] = LUT[q + 1]; px[p + 2] = LUT[q + 2]; px[p + 3] = 255;
+    } else px[p + 3] = 0;
+  }
+  const pct = v => (100 * v / (N * HALF)).toFixed(1) + '%';
+  function setStatus() {
+    setText(status, done
+      ? `Done. ${pct(flipped)} of starts flip within 30 s, ${pct(forbidden)} cannot flip, ${pct(na)} have not flipped yet.`
+      : `Running: ${(stepsDone * DT).toFixed(1)} s of 30 s simulated, ${pct(flipped)} of starts have flipped.`);
+  }
+
+  tickers.push(() => {
+    if (!done && vis.visible) { // advance every unflipped pendulum, for about 8 ms per frame
+      const t0 = performance.now();
+      do {
+        const t = (stepsDone + 1) * DT;
+        for (let a = 0; a < na; a++) {
+          const k = active[a], o = 4 * k;
+          step(S, k);
+          if (S[o] > PI || S[o] < -PI || S[o + 1] > PI || S[o + 1] < -PI) {
+            tf[k] = tf[NN - 1 - k] = t; paint(k); paint(NN - 1 - k);
+            active[a--] = active[--na]; flipped++;
+          }
+        }
+        if (++stepsDone >= TMAX * STEPS || na === 0) { done = true; pend.dirty = true; break; }
+      } while (performance.now() - t0 < 8);
+      octx.putImageData(img, 0, 0); vis.dirty = true; setStatus();
+    }
+    if (vis.visible && vis.dirty) { vis.dirty = false; draw(); }
+  });
+
+  function draw() {
+    const { w, h, ctx } = fit(cv);
+    if (!w || !h) return;
+    const x0 = 44, y0 = 6, p = Math.min(w - x0 - 16, h - y0 - 34), toX = d => x0 + (d + 180) / 360 * p, toY = d => y0 + (180 - d) / 360 * p;
+    geo = { x0, y0, p };
+    ctx.clearRect(0, 0, w, h);
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(off, x0, y0, p, p);
+
+    ctx.lineWidth = 1; ctx.strokeStyle = C.muted; // where the energy runs out: 2 cos(a1) + cos(a2) = 1
+    ctx.beginPath();
+    for (let k = 0; k <= 360; k++) {
+      const d = k <= 180 ? k - 90 : 270 - k, t2 = Math.acos(Math.max(-1, Math.min(1, 1 - 2 * Math.cos(d * RAD)))) / RAD * (k <= 180 ? 1 : -1);
+      if (k) ctx.lineTo(toX(d), toY(t2)); else ctx.moveTo(toX(d), toY(t2));
+    }
+    ctx.closePath(); ctx.stroke();
+    ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]); // straight releases
+    ctx.beginPath(); ctx.moveTo(toX(-180), toY(-180)); ctx.lineTo(toX(180), toY(180)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.lineWidth = 1; ctx.strokeStyle = C.line; ctx.strokeRect(x0 + 0.5, y0 + 0.5, p - 1, p - 1);
+
+    ctx.font = MONO; ctx.fillStyle = C.muted;
+    for (const d of [-180, -90, 0, 90, 180]) {
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(deg(d), toX(d), y0 + p + 5);
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(deg(d), x0 - 5, toY(d));
+    }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText('start angle of the upper arm', x0 + p / 2, y0 + p + 19);
+    ctx.save(); ctx.translate(2, y0 + p / 2); ctx.rotate(-PI / 2); ctx.fillText('start angle of the lower arm', 0, 0); ctx.restore();
+
+    const mx = toX(cellDeg(sel[0])), my = toY(cellDeg(sel[1]));
+    ctx.lineWidth = 5; ctx.strokeStyle = C.soft; ctx.beginPath(); ctx.arc(mx, my, 6, 0, 2 * PI); ctx.stroke();
+    ctx.lineWidth = 2; ctx.strokeStyle = C.fg; ctx.beginPath(); ctx.arc(mx, my, 6, 0, 2 * PI); ctx.stroke();
+  }
+
+  const describe = (i, j) => {
+    const t = tf[j * N + i];
+    return t > 0 ? `first flip after ${t.toFixed(2)} s` : t < 0 ? 'cannot flip, too little energy' : done ? 'no flip within 30 s' : 'no flip so far';
+  };
+  const where = (i, j) => `upper arm ${deg(cellDeg(i), 1)}, lower arm ${deg(cellDeg(j), 1)}`;
+
+  // The pendulum for the selected cell. It runs the same steps as the map, so it flips at the time the map says.
+  const pend = new Scene($('#mappend'), { trail: 10 }), sync = wire(fig, [pend]);
+  pend.onReset = () => { flip = null; };
+  pend.onStep = s => {
+    if (flip) return;
+    if (s.S[0] > PI || s.S[0] < -PI) flip = `upper arm went over the top at ${s.time.toFixed(2)} s`;
+    else if (s.S[1] > PI || s.S[1] < -PI) flip = `lower arm went over the top at ${s.time.toFixed(2)} s`;
+  };
+  pend.onFrame = s => setText(read, `Start: ${where(sel[0], sel[1])}\nMap: ${describe(sel[0], sel[1])}\nNow: ${s.time.toFixed(1)} s, ${flip || 'no flip yet'}`);
+  read.style.whiteSpace = 'pre-line';
+  function select(i, j, play) {
+    sel = [Math.max(0, Math.min(N - 1, i)), Math.max(0, Math.min(N - 1, j))];
+    pend.setStarts([[ang(sel[0]), ang(sel[1])]]);
+    if (play) { pend.playing = true; sync(); }
+    vis.dirty = true;
+  }
+
+  const tip = document.createElement('div'); tip.className = 'tip'; host.appendChild(tip);
+  function cellAt(e) {
+    if (!geo) return null;
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left - geo.x0, y = e.clientY - r.top - geo.y0;
+    return x < 0 || y < 0 || x >= geo.p || y >= geo.p ? null : [Math.floor(x / geo.p * N), N - 1 - Math.floor(y / geo.p * N)];
+  }
+  cv.addEventListener('pointermove', e => {
+    const c = e.pointerType === 'mouse' ? cellAt(e) : null;
+    if (!c) { tip.style.display = 'none'; return; }
+    tip.textContent = '';
+    const a = document.createElement('div'), b = document.createElement('b');
+    a.className = 'tt'; a.textContent = where(c[0], c[1]); b.textContent = describe(c[0], c[1]);
+    tip.append(a, b); tip.style.display = 'block';
+    const cr = cv.getBoundingClientRect(), hr = host.getBoundingClientRect(), x = e.clientX - hr.left, y = e.clientY - hr.top;
+    tip.style.left = Math.max(0, x + 14 + tip.offsetWidth > hr.width ? x - 14 - tip.offsetWidth : x + 14) + 'px';
+    tip.style.top = Math.min(y + 16, cr.bottom - hr.top - tip.offsetHeight) + 'px';
+    if (e.buttons & 1) select(c[0], c[1], true);
+  });
+  cv.addEventListener('pointerleave', () => { tip.style.display = 'none'; });
+  cv.addEventListener('click', e => { const c = cellAt(e); if (c) select(c[0], c[1], true); });
+  cv.addEventListener('keydown', e => {
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+    if (d) { const n = e.shiftKey ? 10 : 1; select(sel[0] + d[0] * n, sel[1] + d[1] * n, true); e.preventDefault(); }
+  });
+
+  // Scale legend.
+  const bar = $('#map-scale .bar'), ticks = $('#map-scale .ticks');
+  for (const [t, label] of [[0.3, '≤ 0.3 s'], [1, '1 s'], [3, '3 s'], [10, '10 s'], [30, '30 s']]) {
+    const s = document.createElement('span'); s.textContent = label; s.style.left = (100 * Math.log(t / TLO) / Math.log(TMAX / TLO)) + '%'; ticks.appendChild(s);
+  }
+  function retheme() {
+    const stops = []; for (let k = 0; k <= 16; k++) stops.push(`${rgb(1 - k / 16)} ${(k * 6.25).toFixed(2)}%`);
+    bar.style.background = `linear-gradient(to right, ${stops.join(', ')})`;
+    for (let k = 0; k < NN; k++) paint(k);
+    octx.putImageData(img, 0, 0); vis.dirty = true;
+  }
+  themeHooks.push(retheme); retheme();
+
+  select(Math.floor((120.5 + 180) / 360 * N), Math.floor((-59.5 + 180) / 360 * N), false);
+  setStatus();
+}
+
+/* ---------- start ---------- */
+
+readTheme();
+initPlay(); initFour(); initSwarm(); initRate(); initMap();
+
+const redrawAll = () => { watched.forEach(o => { o.dirty = true; }); };
+darkQuery.addEventListener('change', () => { readTheme(); themeHooks.forEach(f => f()); redrawAll(); });
+window.addEventListener('resize', redrawAll);
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(Math.max(now - last, 0) / 1000, 0.05);
+  last = now;
+  for (const s of scenes) {
+    if (!s.visible) continue;
+    if (s.playing && !s.held) { s.advance(dt); s.dirty = true; }
+    if (s.dirty) { s.dirty = false; s.draw(); if (s.onFrame) s.onFrame(s); }
+  }
+  for (const f of tickers) f();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
