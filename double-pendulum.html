@@ -100,9 +100,9 @@ footer { border-top: 1px solid var(--line); margin-top: 60px; padding-top: 20px;
 .card p { margin: 0; font-size: 14px; color: var(--muted); }
 
 /* Data colours: one blue hue. --o1..--o4 is an ordered ramp, strongest first. */
-:root { --data: #257de0; --o1: #0e3d7e; --o2: #1b64be; --o3: #338ced; --o4: #6aabf1; --grid: #e6eaef; }
+:root { --data: #257de0; --isle: #f47230; --o1: #0e3d7e; --o2: #1b64be; --o3: #338ced; --o4: #6aabf1; --grid: #e6eaef; }
 @media (prefers-color-scheme: dark) {
-  :root { --data: #338ced; --o1: #cce3fd; --o2: #84b9f3; --o3: #338ced; --o4: #1757ac; --grid: #232a33; }
+  :root { --data: #338ced; --isle: #e76624; --o1: #cce3fd; --o2: #84b9f3; --o3: #338ced; --o4: #1757ac; --grid: #232a33; }
 }
 canvas { display: block; width: 100%; }
 canvas.sq { aspect-ratio: 1 / 1; }
@@ -162,7 +162,10 @@ details.tv td, details.tv th { padding: 4px 9px; white-space: nowrap; }
 .scale .ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
 .scale .ticks span:first-child { transform: none; }
 .scale .ticks span:last-child { transform: translateX(-100%); }
-#mapcv { cursor: crosshair; }
+#mapcv, #islecv { cursor: crosshair; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
 </style>
 </head>
 <body>
@@ -196,6 +199,7 @@ details.tv td, details.tv th { padding: 4px 9px; white-space: nowrap; }
     <li><a href="#near">Almost the same start</a></li>
     <li><a href="#onset">Where chaos starts</a></li>
     <li><a href="#map">Every start at once</a></li>
+    <li><a href="#islands">Islands of stability</a></li>
     <li><a href="#theory">What this has to do with chaos theory</a></li>
   </ol>
 </div>
@@ -322,7 +326,7 @@ details.tv td, details.tv th { padding: 4px 9px; white-space: nowrap; }
 <h2 id="map"><span class="num">05</span>Every start at once</h2>
 
 <p>The straight release is one line through the space of all starts. This map covers the whole space. The start angle of the upper arm runs left to right and that of the lower arm bottom to top, on a grid of <span id="map-n">360 × 360</span> starts. Each cell is coloured by how long its pendulum takes before either arm first swings over the top.</p>
-<p>Your browser computes the map when it scrolls into view. All the pendulums run together, and a cell is filled in at the moment its pendulum flips. Click any cell to release that pendulum on the right.</p>
+<p>Your browser computes the map when it scrolls into view. All the pendulums run together, and a cell is filled in at the moment its pendulum flips. Click any cell to release that pendulum next to the map.</p>
 
 <figure id="f-map">
   <div class="svgbox">
@@ -359,7 +363,60 @@ details.tv td, details.tv th { padding: 4px 9px; white-space: nowrap; }
   <li><b>The speckle.</b> Elsewhere, cells one degree apart flip at unrelated times. This is the left box of section 03 seen from above: the outcome depends on details of the start finer than the grid. A finer grid does not smooth it out. It shows more speckle, which is why the full picture is called a fractal.</li>
 </ul>
 
-<h2 id="theory"><span class="num">06</span>What this has to do with chaos theory</h2>
+<h2 id="islands"><span class="num">06</span>Islands of stability</h2>
+
+<p>Sections 04 and 05 sorted start positions into regular and chaotic. There is a picture of how the two kinds sit next to each other, and it gives the regular ones their name: islands of stability, in a chaotic sea.</p>
+<p>The picture is made from many pendulums that all have the same energy, each one photographed at the same moment of its swing. Every time a pendulum's upper arm passes straight down, swinging from left to right, it leaves one dot. The dot records what the lower arm is doing at that instant: its angle is plotted across, and the sideways speed of its weight is plotted up. A pendulum leaves about one dot per swing, so the figure runs them far faster than real time.</p>
+
+<figure id="f-isle">
+  <div class="svgbox">
+    <div class="ctl">
+      <label>Energy of a release with both arms at <input type="range" id="isle-e" min="30" max="120" step="1" value="60"> <output id="isle-o" for="isle-e">60°</output></label>
+    </div>
+    <div class="ctl">
+      <span class="lbl">Follow the pendulum released at</span>
+      <div class="seg" role="group" aria-label="Which pendulum to follow">
+        <button class="btn" type="button" data-rel="straight" aria-pressed="false">60°, 60°</button>
+        <button class="btn" type="button" data-rel="bent" aria-pressed="true">60°, −60°</button>
+      </div>
+      <button class="btn" type="button" data-act="replay">Replay</button>
+      <button class="btn" type="button" data-act="pause">Pause</button>
+    </div>
+    <div class="grid2">
+      <div class="maphost">
+        <p class="ptitle">One dot per swing of the upper arm</p>
+        <p class="pnote" id="isle-status">Waiting to start</p>
+        <canvas id="islecv" class="sq" tabindex="0" role="img" aria-label="Dots left by pendulums of equal energy each time the upper arm passes straight down. Regular pendulums draw closed loops nested inside each other: islands. Chaotic pendulums scatter their dots over the space between the islands: the sea. Arrow keys move the followed pendulum."></canvas>
+        <div class="legend">
+          <span><i style="background: var(--isle)"></i>Regular: on an island</span>
+          <span><i style="background: var(--data)"></i>Chaotic: in the sea</span>
+          <span><i style="background: var(--muted)"></i>Not classified yet</span>
+          <span><i style="background: var(--fg)"></i>The pendulum being followed</span>
+        </div>
+      </div>
+      <div>
+        <p class="ptitle">The pendulum being followed</p>
+        <p class="pnote">Click or tap the picture to follow a different one.</p>
+        <canvas id="islepend" class="sq" role="img" aria-label="The double pendulum being followed, swinging in real time."></canvas>
+        <p class="readout" id="isle-read"></p>
+      </div>
+    </div>
+  </div>
+  <figcaption>The picture holds 32 sample pendulums with the same energy, plus the one being followed. It is symmetric left to right, and the dots of the sample pendulums are drawn on both sides. The thin outline is as far as the energy reaches. The followed pendulum swings in real time beside it, and a ring in the picture marks its dot each time its upper arm passes straight down. Dots are collected for 2000 simulated seconds.</figcaption>
+</figure>
+
+<p>What the dots do depends on the pendulum.</p>
+<ul>
+  <li><b>Islands.</b> A regular pendulum drops its dots on a closed loop, or on a few loops that it visits in turn, and never leaves them. Regular pendulums that start near each other draw loops nested inside one another, like the contour lines of a hill. Each set of nested loops is an island of stability.</li>
+  <li><b>The sea.</b> A chaotic pendulum has no loop. Its dots wander over a whole region between the islands, in no order.</li>
+  <li><b>The shore.</b> Nothing crosses it. A pendulum that starts on an island stays on it for good, and one that starts in the sea never lands.</li>
+</ul>
+<p>Move the slider to change the energy. At the energy of a 40° release there is no sea: every sample pendulum is on a loop. At 60° a sea has opened between the islands. At 75° it covers nearly everything. The pendulum released straight at 75° still sits on a thin island at the top edge of the picture, while the one released at 75° and −75°, which has the same energy, is in the sea. Past 79.2° the straight release is in the sea too. That is the jump of section 04, seen as a pendulum leaving its island.</p>
+<p>It also explains why that jump is so abrupt. The growth rate of a start error belongs to the sea, not to the individual pendulum: at the energy of the 75° release, all 31 sample pendulums in the sea measured between ×1.4 and ×1.6 per second. A pendulum that slips off its island takes on the sea's rate at once.</p>
+<p>Blank patches inside the sea are small islands that none of the sample pendulums started on. Click inside one to put a pendulum there and watch it draw the loops.</p>
+<p class="small">The picture is called a Poincaré section, and the loops are KAM curves, after Kolmogorov, Arnold and Moser, who proved that most of them survive when a regular system is disturbed a little. The shore of an island is where chaos sets in. It is not what is meant by the "edge of chaos": that phrase comes from complexity science, and describes systems tuned between an ordered and a chaotic regime.</p>
+
+<h2 id="theory"><span class="num">07</span>What this has to do with chaos theory</h2>
 
 <p>Chaos theory is the study of systems like this one: systems that follow exact rules and are still unpredictable in practice. The double pendulum is one of the simplest machines that shows every part of the idea.</p>
 
@@ -370,7 +427,7 @@ details.tv td, details.tv th { padding: 4px 9px; white-space: nowrap; }
     <tr><td>Sensitive dependence on initial conditions</td><td>Two starts that are almost equal end up doing unrelated things. This is the butterfly effect.</td><td>The 40 pendulums near 120° in section 03.</td></tr>
     <tr><td>Lyapunov exponent</td><td>The rate λ at which a small error compounds: it grows as e<sup>λt</sup>. Chaos means λ is above zero.</td><td>The slope of the lines in section 03, about 1.4 per second near 120°. The chart in section 04 is e<sup>λ</sup> for every release angle.</td></tr>
     <tr><td>Prediction horizon</td><td>A prediction lasts about ln(tolerance ÷ start error) ÷ λ. Precision enters only through a logarithm.</td><td>The even spacing of the lines in section 03: 1000 times the precision buys about 5 seconds.</td></tr>
-    <tr><td>Order and chaos side by side</td><td>The same system can be regular for some starts and chaotic for others.</td><td>Regular up to 79.1° and chaotic from 79.2° in section 04; smooth and speckled regions in section 05.</td></tr>
+    <tr><td>Order and chaos side by side</td><td>The same system can be regular for some starts and chaotic for others.</td><td>Regular up to 79.1° and chaotic from 79.2° in section 04; smooth and speckled regions in section 05; islands and sea at one energy in section 06.</td></tr>
     <tr><td>Fractal structure</td><td>The set of starts that lead to a given outcome can be tangled at every scale.</td><td>The speckle in section 05.</td></tr>
   </tbody>
 </table>
@@ -392,6 +449,7 @@ details.tv td, details.tv th { padding: 4px 9px; white-space: nowrap; }
   <p>Model: two point masses of equal weight on two weightless rigid arms of 1 m, gravity 9.81 m/s², no friction, released from rest. The equations of motion are the two lines in section 01, integrated with fixed-step fourth-order Runge–Kutta at 240 steps per simulated second. Checks made on this integrator: the two small-swing periods match theory, 2π·√(l/((2 ∓ √2)·g)), to five digits; energy drifts by less than 0.002% over 120 s for the wildest starts tested.</p>
   <p>Everything is computed in your browser except the growth rates in section 04. Those are largest Lyapunov exponents by Benettin's method (two copies 10<sup>−8</sup> apart, rescaled every 0.1 s, 3000 s per angle), computed ahead of time with the same integrator and stored in the page. The same method at steps of 0.1° puts the onset between 79.1° and 79.2°. Straight releases from 71.0° to 79.1° were also run for 3000 s each, and none flipped. The same measurement gives no compounding growth for the Folded start of section 01, and about ×1.2 per second for the start at 0° and 150° mentioned in section 05, which did not flip in 9000 s.</p>
   <p>The map uses one pendulum per cell and stops after 30 simulated seconds; half of the cells are filled in by symmetry. Individual cells in the speckled regions depend on rounding and on the step size: halving the step rate changes the flip time of about 5% of the cells that flip.</p>
+  <p>Section 06 is a Poincaré section. A dot is taken each time the upper arm's angle passes zero while increasing, and plots the lower arm's angle against p₂ = l·(θ₂′ + θ₁′·cos(θ₁ − θ₂)), the speed of the lower weight across its own arm. Crossings are located by linear interpolation between steps. A pendulum is classed as chaotic once the drift of a twin 10<sup>−8</sup> away, rescaled every 0.1 s, has compounded to a factor of 10<sup>12</sup>, and as regular if it has not after 300 s; a slowly chaotic one can change class later. The sample pendulums' dots are also drawn mirrored, because the mirror image of a motion, run backwards in time, is again a motion with the same energy. The range quoted for the sea at the 75° energy is from 2000 s per pendulum.</p>
   <p>Source: this page is one self-contained file, <a href="https://github.com/carlushuang/gcnasm/blob/gh-pages/double-pendulum.html">double-pendulum.html</a>. More notes: <a href="index.html">gcnasm notes</a>.</p>
 </footer>
 
@@ -466,7 +524,7 @@ const themeHooks = [];
 let C = {};
 function readTheme() {
   const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
-  C = { fg: v('--fg'), muted: v('--muted'), line: v('--line'), soft: v('--soft'), data: v('--data'), dark: darkQuery.matches };
+  C = { fg: v('--fg'), muted: v('--muted'), line: v('--line'), soft: v('--soft'), data: v('--data'), isle: v('--isle'), dark: darkQuery.matches };
   for (let k = 0; k < 256; k++) {
     const u = k / 255, x = (C.dark ? 1 - u : u) * (RAMP.length - 1), a = Math.min(RAMP.length - 2, Math.floor(x)), f = x - a;
     for (let c = 0; c < 3; c++) LUT[3 * k + c] = Math.round(RAMP[a][c] + (RAMP[a + 1][c] - RAMP[a][c]) * f);
@@ -508,7 +566,7 @@ class Scene {
   }
   setStarts(list) {
     this.n = list.length; this.S0 = new Float64Array(4 * this.n); this.S = new Float64Array(4 * this.n);
-    list.forEach((p, i) => { this.S0[4 * i] = p[0]; this.S0[4 * i + 1] = p[1]; });
+    list.forEach((p, i) => { for (let j = 0; j < 4; j++) this.S0[4 * i + j] = p[j] || 0; }); // angles, then rates if given
     this.reset();
   }
   reset() {
@@ -988,10 +1046,213 @@ function initMap() {
   setStatus();
 }
 
+/* ---------- 06: islands of stability ---------- */
+
+function initIslands() {
+  const fig = $('#f-isle'), cv = $('#islecv'), host = cv.parentNode, status = $('#isle-status'), read = $('#isle-read');
+  const slider = $('#isle-e'), sout = $('#isle-o'), rel = $$('[data-rel]', fig);
+  const TEND = 2000, CAP = 2600, D0 = 1e-8, CHAOS = Math.log(1e12), SETTLE = 300, BLOCK = STEPS / 10, LAST = TEND * 10;
+  const layer = document.createElement('canvas'), lctx = layer.getContext('2d');
+  const vis = { dirty: true }; watch(cv, vis);
+  let X = 60, E = 0, P = 1, TM = PI, orbits = [], sel = null, mode = 'bent', what = '', blocks = 0, done = false, geo = null, stale = true;
+  let pulse = null, live = 0, liveSin = 0;
+
+  // The largest sideways speed the energy allows when the lower arm is at angle t.
+  const reach = t => Math.sqrt(Math.max(0, 2 * (E + G * (2 + Math.cos(t)))));
+  // The state with the upper arm straight down and moving right, the lower arm at angle t, its weight moving sideways at speed p.
+  function onSection(t, p) {
+    const c = Math.cos(t), k = E + G * (2 + c) - 0.5 * p * p;
+    if (k < 0) return null;
+    const w1 = Math.sqrt(k / (1 - c * c / 2));
+    return [0, t, w1, p - w1 * c];
+  }
+  // A pendulum and a twin 1e-8 away. cls: 0 = not classified yet, 1 = regular, 2 = chaotic.
+  function orbit(init) {
+    const o = { S: new Float64Array(8), pts: new Float32Array(2 * CAP), n: 0, drawn: 0, sum: 0, cls: 0, b: 0, ps: Math.sin(init[0]) };
+    for (let j = 0; j < 4; j++) o.S[j] = o.S[4 + j] = init[j];
+    o.S[5] += D0;
+    if (init[0] === 0 && init[2] > 0) { o.pts[0] = init[1]; o.pts[1] = init[3] + init[2] * Math.cos(init[1]); o.n = 1; }
+    return o;
+  }
+  // Advance one pendulum and its twin by a tenth of a second, leave dots, and measure how far the twin has drifted.
+  function block(o) {
+    const S = o.S;
+    for (let k = 0; k < BLOCK; k++) {
+      const a1 = S[1], a2 = S[2], a3 = S[3];
+      step(S, 0); step(S, 1);
+      const s = Math.sin(S[0]);
+      if (o.ps < 0 && s >= 0 && Math.cos(S[0]) > 0 && o.n < CAP) { // the upper arm just passed straight down, moving right
+        const f = -o.ps / (s - o.ps), t2 = a1 + f * (S[1] - a1), w1 = a2 + f * (S[2] - a2), w2 = a3 + f * (S[3] - a3);
+        o.pts[2 * o.n] = Math.atan2(Math.sin(t2), Math.cos(t2)); o.pts[2 * o.n + 1] = w2 + w1 * Math.cos(t2); o.n++;
+      }
+      o.ps = s;
+    }
+    const x = S[4] - S[0], y = S[5] - S[1], z = S[6] - S[2], w = S[7] - S[3], d = Math.sqrt(x * x + y * y + z * z + w * w), q = D0 / d;
+    o.sum += Math.log(d / D0); // then pull the twin back to 1e-8 away, in the same direction
+    S[4] = S[0] + x * q; S[5] = S[1] + y * q; S[6] = S[2] + z * q; S[7] = S[3] + w * q;
+    o.b++;
+    const cls = o.sum > CHAOS ? 2 : o.cls === 2 ? 2 : o.b >= SETTLE * 10 ? 1 : 0; // chaotic once the twin's drift has compounded to 10^12
+    if (cls !== o.cls) { o.cls = cls; if (o !== sel) stale = true; }
+  }
+
+  function setStatus() {
+    const n = [0, 0, 0]; orbits.forEach(o => { n[o.cls]++; });
+    setText(status, `${done ? 'Done' : 'Running'}: ${Math.min(TEND, blocks / 10).toFixed(0)} of ${TEND} s. ${n[1]} on islands, ${n[2]} in the sea${n[0] ? `, ${n[0]} undecided` : ''}.`);
+  }
+
+  tickers.push(() => {
+    if (!vis.visible) return;
+    if (!done) { // about 8 ms of simulation per frame
+      const t0 = performance.now();
+      do {
+        if (blocks >= LAST && sel.b >= LAST) { done = true; break; }
+        if (blocks < LAST) { for (const o of orbits) block(o); blocks++; }
+        for (let k = 0; k < 4 && sel.b < LAST; k++) block(sel);
+      } while (performance.now() - t0 < 8);
+      vis.dirty = true; pend.dirty = true; setStatus();
+    }
+    if (pulse) vis.dirty = true;
+    if (vis.dirty) { vis.dirty = false; draw(); }
+  });
+
+  function draw() {
+    const { w, h, ctx } = fit(cv);
+    if (!w || !h) return;
+    const x0 = 44, y0 = 6, p = Math.min(w - x0 - 16, h - y0 - 34), dpr = cv.width / w, lp = Math.round(p * dpr);
+    const toX = t => x0 + (t + PI) / (2 * PI) * p, toY = v => y0 + (1 - (v + P) / (2 * P)) * p;
+    geo = { x0, y0, p };
+
+    // Dots of the sample pendulums collect on their own layer; only new ones are drawn each frame.
+    if (layer.width !== lp) { layer.width = layer.height = lp; stale = true; }
+    if (stale) { stale = false; lctx.clearRect(0, 0, lp, lp); orbits.forEach(o => { o.drawn = 0; }); }
+    const ds = Math.max(1, Math.round(dpr)), cols = [C.muted, C.isle, C.data];
+    for (const o of orbits) {
+      if (o.drawn === o.n) continue;
+      lctx.fillStyle = cols[o.cls];
+      for (let i = o.drawn; i < o.n; i++) {
+        const fx = (o.pts[2 * i] + PI) / (2 * PI), y = Math.round((1 - (o.pts[2 * i + 1] + P) / (2 * P)) * lp);
+        lctx.fillRect(Math.round(fx * lp), y, ds, ds); lctx.fillRect(Math.round((1 - fx) * lp), y, ds, ds);
+      }
+      o.drawn = o.n;
+    }
+    ctx.clearRect(0, 0, w, h);
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(layer, x0, y0, p, p);
+
+    ctx.lineWidth = 1; ctx.strokeStyle = C.muted; // as far as the energy reaches
+    for (const sgn of [1, -1]) {
+      ctx.beginPath();
+      for (let k = 0; k <= 120; k++) { const t = -TM + 2 * TM * k / 120, x = toX(t), y = toY(sgn * reach(t)); if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+      ctx.stroke();
+    }
+    ctx.strokeStyle = C.line; ctx.strokeRect(x0 + 0.5, y0 + 0.5, p - 1, p - 1);
+
+    ctx.font = MONO; ctx.fillStyle = C.muted;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (const d of [-180, -90, 0, 90, 180]) ctx.fillText(deg(d), toX(d * RAD), y0 + p + 5);
+    ctx.fillText('angle of the lower arm', x0 + p / 2, y0 + p + 19);
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    const tick = P > 7 ? 4 : 2;
+    for (let v = -Math.floor(P / tick) * tick; v <= P; v += tick) ctx.fillText((v < 0 ? '\u2212' : '') + Math.abs(v), x0 - 5, toY(v));
+    ctx.save(); ctx.translate(2, y0 + p / 2); ctx.rotate(-PI / 2); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText('sideways speed of the lower weight, m/s', 0, 0); ctx.restore();
+
+    ctx.fillStyle = C.fg; // the followed pendulum, on top
+    for (let i = 0; i < sel.n; i++) ctx.fillRect(toX(sel.pts[2 * i]) - 1.1, toY(sel.pts[2 * i + 1]) - 1.1, 2.2, 2.2);
+    if (pulse) { // a ring that marks the dot the followed pendulum has just left
+      const u = (performance.now() - pulse.t0) / 900;
+      if (u >= 1) pulse = null;
+      else if (pulse.k < sel.n) {
+        ctx.globalAlpha = 1 - u; ctx.lineWidth = 2; ctx.strokeStyle = C.fg;
+        ctx.beginPath(); ctx.arc(toX(sel.pts[2 * pulse.k]), toY(sel.pts[2 * pulse.k + 1]), 4 + 12 * u, 0, 2 * PI); ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+    }
+  }
+
+  // The pendulum beside the picture is the followed one, in real time. It runs the same steps, so its dots are the ones on the left.
+  const pend = new Scene($('#islepend'), { trail: 10 }), sync = wire(fig, [pend]);
+  pend.onReset = s => {
+    liveSin = Math.sin(s.S[0]); live = s.S0[0] === 0 && s.S0[2] > 0 ? 1 : 0;
+    pulse = live ? { k: 0, t0: performance.now() } : null;
+  };
+  pend.onStep = s => {
+    const v = Math.sin(s.S[0]);
+    if (liveSin < 0 && v >= 0 && Math.cos(s.S[0]) > 0) pulse = { k: live++, t0: performance.now() };
+    liveSin = v;
+  };
+  pend.onFrame = () => setText(read, `Following: ${what}\nDots so far: ${sel.n}\nVerdict: ${['not classified yet', 'regular, on an island', 'chaotic, in the sea'][sel.cls]}`);
+  read.style.whiteSpace = 'pre-line';
+
+  const speed = v => `${v < 0 ? '\u2212' : ''}${Math.abs(v).toFixed(1)} m/s`;
+  function follow(point, play) {
+    let start;
+    if (point) {
+      start = onSection(point[0], point[1]);
+      if (!start) return;
+      mode = 'point'; what = `started with the lower arm at ${deg(point[0] / RAD)}, moving sideways at ${speed(point[1])}`;
+    } else {
+      start = [X * RAD, (mode === 'bent' ? -X : X) * RAD, 0, 0];
+      what = `released from rest at ${deg(X)}, ${deg(mode === 'bent' ? -X : X)}`;
+    }
+    rel.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.rel === mode)));
+    sel = orbit(start); done = false;
+    pend.setStarts([start]);
+    if (play) { pend.playing = true; sync(); }
+    vis.dirty = true;
+  }
+
+  function restart(play) {
+    E = -3 * G * Math.cos(X * RAD); P = reach(0) * 1.06; TM = E >= -G ? PI : Math.acos(-(E + 2 * G) / G);
+    sout.textContent = deg(X); rel[0].textContent = `${deg(X)}, ${deg(X)}`; rel[1].textContent = `${deg(X)}, ${deg(-X)}`;
+    const seeds = [];
+    for (let i = 0; i < 12; i++) seeds.push([(0.04 + 0.08 * i) * TM, 0]);
+    for (const f of [0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 0.97]) seeds.push([0, f * reach(0)], [0, -f * reach(0)]);
+    for (const f of [0.3, 0.6, 0.9]) seeds.push([TM / 2, f * reach(TM / 2)], [TM / 2, -f * reach(TM / 2)]);
+    orbits = seeds.map(s => orbit(onSection(s[0], s[1])));
+    blocks = 0; stale = true;
+    if (mode === 'point') mode = 'bent';
+    follow(null, play); setStatus();
+  }
+
+  slider.addEventListener('input', () => { X = +slider.value; restart(true); });
+  rel.forEach(b => b.addEventListener('click', () => { mode = b.dataset.rel; follow(null, true); }));
+
+  const tip = document.createElement('div'); tip.className = 'tip'; host.appendChild(tip);
+  function pointAt(e) {
+    if (!geo) return null;
+    const r = cv.getBoundingClientRect(), x = (e.clientX - r.left - geo.x0) / geo.p, y = (e.clientY - r.top - geo.y0) / geo.p;
+    return x < 0 || y < 0 || x > 1 || y > 1 ? null : [(2 * x - 1) * PI, (1 - 2 * y) * P];
+  }
+  cv.addEventListener('pointermove', e => {
+    const c = e.pointerType === 'mouse' ? pointAt(e) : null;
+    if (!c) { tip.style.display = 'none'; return; }
+    tip.textContent = '';
+    const a = document.createElement('div'), b = document.createElement('b');
+    a.className = 'tt'; a.textContent = `lower arm at ${deg(c[0] / RAD)}, moving sideways at ${speed(c[1])}`;
+    b.textContent = onSection(c[0], c[1]) ? 'click to follow this pendulum' : 'out of reach at this energy';
+    tip.append(a, b); tip.style.display = 'block';
+    const cr = cv.getBoundingClientRect(), hr = host.getBoundingClientRect(), x = e.clientX - hr.left, y = e.clientY - hr.top;
+    tip.style.left = Math.max(0, x + 14 + tip.offsetWidth > hr.width ? x - 14 - tip.offsetWidth : x + 14) + 'px';
+    tip.style.top = Math.min(y + 16, cr.bottom - hr.top - tip.offsetHeight) + 'px';
+  });
+  cv.addEventListener('pointerleave', () => { tip.style.display = 'none'; });
+  cv.addEventListener('click', e => { const c = pointAt(e); if (c) follow(c, true); });
+  cv.addEventListener('keydown', e => {
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+    if (!d || !sel.n) return;
+    const n = e.shiftKey ? 5 : 1;
+    follow([sel.pts[0] + d[0] * n * 2 * RAD, sel.pts[1] + d[1] * n * P / 50], true);
+    e.preventDefault();
+  });
+
+  themeHooks.push(() => { stale = true; vis.dirty = true; });
+  restart(false);
+}
+
 /* ---------- start ---------- */
 
 readTheme();
-initPlay(); initFour(); initSwarm(); initRate(); initMap();
+initPlay(); initFour(); initSwarm(); initRate(); initMap(); initIslands();
 
 const redrawAll = () => { watched.forEach(o => { o.dirty = true; }); };
 darkQuery.addEventListener('change', () => { readTheme(); themeHooks.forEach(f => f()); redrawAll(); });
