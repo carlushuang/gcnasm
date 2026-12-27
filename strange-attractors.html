@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strange attractors: the shapes chaos draws</title>
+<meta name="description" content="Live animations of the Lorenz, Rössler, Chua, Thomas, Aizawa, Halvorsen and Hénon attractors: why every start ends on the same shape, why the path on it never repeats, and why the shape is a fractal.">
+<style>
+:root {
+  --bg: #ffffff;
+  --fg: #1b1f24;
+  --muted: #5b6672;
+  --line: #d8dee4;
+  --soft: #f6f8fa;
+  --accent: #b3122b;
+  --accent-soft: #fdf0f2;
+  --ok: #1a7f37;
+  --warn: #9a6700;
+  --code-bg: #f6f8fa;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #9198a1;
+    --line: #2b313a;
+    --soft: #161b22;
+    --accent: #ff7b8a;
+    --accent-soft: #21161a;
+    --ok: #3fb950;
+    --warn: #d29922;
+    --code-bg: #161b22;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 900px; margin: 0 auto; padding: 0 20px 96px; }
+h1 { font-size: 34px; line-height: 1.2; margin: 0 0 10px; letter-spacing: -0.02em; }
+.sub { color: var(--muted); font-size: 18px; margin: 0 0 20px; max-width: 62ch; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  font: 500 12px/1 var(--mono);
+  padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--bg); color: var(--muted); text-decoration: none;
+}
+.chip.hot { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+h2 {
+  font-size: 24px; margin: 52px 0 14px; letter-spacing: -0.01em;
+  padding-top: 10px; border-top: 1px solid var(--line);
+}
+h2 .num { color: var(--accent); font: 600 14px/1 var(--mono); display: block; margin-bottom: 6px; }
+h3 { font-size: 17px; margin: 30px 0 8px; }
+p { margin: 0 0 14px; }
+ul, ol { margin: 0 0 14px; padding-left: 22px; }
+li { margin-bottom: 6px; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+code { font: 13px/1.5 var(--mono); background: var(--code-bg); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; margin: 0 0 16px; }
+pre code { background: none; border: 0; padding: 0; font-size: 12.5px; line-height: 1.55; }
+.callout { border: 1px solid var(--line); border-left: 3px solid var(--accent); background: var(--soft); border-radius: 0 8px 8px 0; padding: 14px 18px; margin: 0 0 20px; }
+.callout p:last-child { margin-bottom: 0; }
+.callout .label { font: 600 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 8px; }
+table { border-collapse: collapse; width: 100%; margin: 0 0 18px; font-size: 14.5px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 8px 11px; text-align: left; vertical-align: top; }
+th { background: var(--soft); font-weight: 600; }
+figure { margin: 24px 0; }
+figcaption { color: var(--muted); font-size: 13.5px; margin-top: 8px; }
+.svgbox { border: 1px solid var(--line); border-radius: 8px; background: var(--soft); padding: 18px; }
+.toc { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+.toc ol { margin: 0; padding-left: 20px; }
+.toc li { margin-bottom: 3px; }
+footer { border-top: 1px solid var(--line); margin-top: 60px; padding-top: 20px; color: var(--muted); font-size: 14px; }
+.small { font-size: 13.5px; color: var(--muted); }
+@media (max-width: 700px) { h1 { font-size: 27px; } }
+
+/* The cover and every animation play on the same dark stage, in both colour schemes. */
+:root { --stage: #070b14; --ink: #e8eef6; --ink2: #93a1b5; --rule: rgba(255, 255, 255, 0.14); }
+.cover { background: var(--stage); color: var(--ink); padding: 44px 0 0; margin-bottom: 40px; }
+.cover .wrap { padding-bottom: 0; }
+.cover .eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink2); margin: 0 0 14px; }
+.cover .eyebrow a { color: inherit; }
+.cover h1 { font-size: 40px; }
+.cover .sub { color: var(--ink2); }
+.cover .chip { background: transparent; border-color: var(--rule); color: var(--ink2); }
+.cover .chip.hot { border-color: #ff7b8a; color: #ff9aa6; background: rgba(255, 123, 138, 0.1); }
+.cover .stage { height: clamp(320px, 56vh, 620px); border: 0; border-radius: 0; margin-top: 8px; }
+@media (max-width: 700px) { .cover h1 { font-size: 30px; } }
+.stage { position: relative; background: var(--stage); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage.wide { aspect-ratio: 16 / 9; }
+.stage.sq { aspect-ratio: 1 / 1; }
+@media (max-width: 700px) { .stage.wide { aspect-ratio: 4 / 3; } }
+.tag { position: absolute; font: 11px/1.4 var(--mono); color: var(--ink2); pointer-events: none; }
+.tag.tl { left: 12px; top: 10px; } .tag.bl { left: 12px; bottom: 9px; } .tag.br { right: 12px; bottom: 9px; text-align: right; } .tag.tr { right: 12px; top: 10px; text-align: right; }
+.tag b { color: var(--ink); font-weight: 600; }
+.tag.big { font-size: 22px; line-height: 1.1; color: var(--ink); font-weight: 600; }
+
+.ctl { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-bottom: 12px; }
+.ctl .lbl, .ctl label { font-size: 13px; color: var(--muted); }
+.ctl label { display: inline-flex; align-items: center; gap: 8px; }
+.ctl input[type=text] {
+  font: inherit; font-size: 15px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
+  padding: 5px 10px; width: 170px;
+}
+.ctl input[type=range] { width: 200px; accent-color: var(--accent); }
+@media (max-width: 700px) { .ctl input[type=range] { width: 140px; } }
+.btn {
+  font: inherit; font-size: 13px; line-height: 1.2; font-weight: 500; color: var(--fg); white-space: nowrap;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer;
+}
+.btn:hover { border-color: var(--muted); }
+.btn.go { border-color: var(--accent); color: var(--accent); }
+.btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); position: relative; z-index: 1; }
+.btn:focus-visible, canvas:focus-visible, input:focus-visible, .mini:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.seg { display: inline-flex; flex-wrap: wrap; }
+.seg .btn { border-radius: 0; margin-left: -1px; }
+.seg .btn:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
+.seg .btn:last-child { border-radius: 0 6px 6px 0; }
+@media (max-width: 700px) { .seg .btn { padding: 6px 8px; } }
+.readout { font: 12.5px/1.55 var(--mono); color: var(--muted); margin: 10px 0 0; min-height: 1.55em; }
+.ramp { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.ramp i { flex: none; width: 120px; height: 8px; border-radius: 2px; }
+.ramp i.origin { background: linear-gradient(to right, #38b6ff, #8a6cff, #ff5fa8); }
+.ramp i.heat { background: linear-gradient(to right, #3b5bff, #8a6cff, #ff5fa8, #ffb86b, #fff1d0); }
+.tri { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+@media (max-width: 700px) { .tri { grid-template-columns: 1fr; } }
+.ptitle { font-size: 14px; font-weight: 600; margin: 10px 0 2px; }
+.pnote { font-size: 12.5px; color: var(--muted); margin: 0; }
+.tape { margin-top: 12px; overflow-x: auto; font: 11.5px/1 var(--mono); padding-bottom: 2px; }
+.tape .row { display: flex; align-items: center; gap: 2px; margin-bottom: 3px; }
+.tape .who { flex: none; width: 36px; display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: var(--fg); }
+.tape .who i { width: 9px; height: 9px; border-radius: 50%; }
+.tape .cell { flex: none; width: 13px; height: 19px; display: inline-flex; align-items: center; justify-content: center; border-radius: 3px; border: 1px solid var(--line); background: var(--bg); color: var(--muted); }
+.tape .cell.diff { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.steps { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.steps span { font: 500 12px/1 var(--mono); padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: var(--bg); }
+.steps span.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.wall { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 12px; }
+@media (max-width: 700px) { .wall { grid-template-columns: repeat(3, 1fr); } }
+.mini { font: inherit; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; text-align: center; min-width: 0; }
+.mini .stage { aspect-ratio: 1 / 1; border-radius: 8px; }
+.mini span { display: block; font: 500 12px/1.3 var(--mono); margin-top: 5px; }
+.mini[aria-pressed="true"] { color: var(--accent); }
+.mini[aria-pressed="true"] .stage { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.about { margin-top: 12px; }
+.about pre { margin-bottom: 10px; background: var(--bg); }
+.about p { margin: 0; font-size: 14.5px; }
+.pausebtn {
+  position: absolute; left: 12px; bottom: 8px; font: 11px/1 var(--mono); color: var(--ink2); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--rule); border-radius: 999px; padding: 5px 9px; cursor: pointer;
+}
+.pausebtn:hover { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <div class="wrap">
+    <p class="eyebrow"><a href="index.html">gcnasm notes</a></p>
+    <h1>Strange attractors: the shapes chaos draws</h1>
+    <p class="sub">Give a chaotic system any start you like. It forgets the start and ends up tracing one shape: a shape with no thickness and endless detail, along a path that never repeats.</p>
+    <div class="chips">
+      <span class="chip hot">Live · drag any figure to turn it</span>
+      <span class="chip">Type a word, watch it become a butterfly</span>
+      <span class="chip">Lorenz · Rössler · Chua · Hénon · and more</span>
+    </div>
+  </div>
+  <div class="stage" id="cover-stage"><canvas role="img" aria-label="Thousands of glowing points spell the words Start anywhere, then flow along the Lorenz equations and gather into a butterfly-shaped attractor. Then they spell End up here, and gather into the same butterfly."></canvas><div class="tag br" id="cover-tag"></div><button class="pausebtn" type="button" data-act="pause">Pause</button></div>
+</header>
+
+<div class="wrap">
+
+<div class="callout">
+  <span class="label">In one paragraph</span>
+  <p>An attractor is what a system settles down to. A pendulum with friction settles to a point. A clock settles to a loop. In 1963 Edward Lorenz found a third kind in a three-line model of the atmosphere: a shape like a butterfly that every start falls onto and never leaves, on which the motion never repeats and never comes to rest. Such shapes are called strange attractors, and they are strange in two ways at once. Their geometry is fractal: zoom in on one sheet and it turns out to be many, at every scale. And their motion is chaotic: two points on the shape that start a hair apart soon have nothing to do with each other. Both come from one mechanism, stretching and folding, the way dough is kneaded.</p>
+</div>
+
+<noscript><div class="callout"><span class="label">JavaScript is off</span><p>Every figure on this page is an animation computed in the browser. Turn JavaScript on to see them.</p></div></noscript>
+
+<div class="toc">
+  <ol>
+    <li><a href="#forget">It forgets where it started</a></li>
+    <li><a href="#kinds">Three ways to settle</a></li>
+    <li><a href="#twins">Same shape, never the same path</a></li>
+    <li><a href="#fold">Stretch and fold</a></li>
+    <li><a href="#gallery">A gallery</a></li>
+    <li><a href="#strange">What makes an attractor strange</a></li>
+  </ol>
+</div>
+
+<h2 id="forget"><span class="num">01</span>It forgets where it started</h2>
+
+<p>Type a word. Each letter is made of points, and each point is a possible starting state for Edward Lorenz's three equations. Then every point follows the equations.</p>
+
+<figure id="f-word">
+  <div class="svgbox">
+    <div class="ctl">
+      <label>Your word <input type="text" id="w-text" value="hello" maxlength="16" autocomplete="off" spellcheck="false"></label>
+      <button class="btn go" type="button" id="w-go">Release</button>
+      <span class="lbl">into</span>
+      <div class="seg" id="w-sys" role="group" aria-label="Which attractor the word is released into"></div>
+      <button class="btn" type="button" data-act="pause">Pause</button>
+    </div>
+    <div class="stage wide"><canvas tabindex="0" role="img" aria-label="The typed word, drawn in glowing points, dissolves and gathers into the chosen attractor. Drag or use the arrow keys to turn it."></canvas><div class="tag tl" id="w-tag"></div><div class="tag bl">drag to turn</div></div>
+    <div class="ramp"><i class="origin"></i><span>Colour: where in the word the point started, left to right</span></div>
+  </div>
+  <figcaption>Each point follows the same equations as every other. The word is held still for a moment, then let go. Typing a new word starts over.</figcaption>
+</figure>
+
+<p>Whatever you type, the picture ends the same. Within a few seconds the word is gone, and the same shape is there. That is what attractor means: a set that nearby states fall onto and then never leave. It also means the system forgets. Once the points are on the shape, nothing about it tells you which word they came from.</p>
+<p>The colours tell the second half of the story. Each point keeps the colour of the place in the word where it started, blue on the left through to pink on the right. On the attractor the colours end up evenly mixed: points that began side by side in one letter are now far apart. The shape can be predicted exactly. The position of any one point on it cannot.</p>
+<p>Every start is drawn in because the equations shrink volume. In Lorenz's system any blob of starting points loses volume by a factor of about 860,000 in each unit of the model's time, which is under two seconds of this animation. Whatever the points end up on therefore has no volume at all. Yet it is plainly more than a curve.</p>
+
+<h2 id="kinds"><span class="num">02</span>Three ways to settle</h2>
+
+<p>Attractors come in three kinds. Each box starts a grid of points and lets them go, again and again.</p>
+
+<figure id="f-kinds">
+  <div class="svgbox">
+    <div class="tri">
+      <div><div class="stage sq"><canvas data-sys="pend" role="img" aria-label="A grid of starting states of a pendulum with friction. All of them spiral in to one point."></canvas></div><p class="ptitle">A point</p><p class="pnote">A pendulum with friction. Across: its angle. Up: its speed. Every start spirals in to hanging at rest.</p></div>
+      <div><div class="stage sq"><canvas data-sys="vdp" role="img" aria-label="A grid of starting states of a self-sustaining oscillator. All of them end up circling one closed loop."></canvas></div><p class="ptitle">A loop</p><p class="pnote">Van der Pol's oscillator, a circuit that keeps itself going. Every start ends on one loop and goes round it for good.</p></div>
+      <div><div class="stage sq"><canvas data-sys="front" role="img" aria-label="A grid of starting states of the Lorenz system. All of them end up on the butterfly, where they keep moving without settling."></canvas></div><p class="ptitle">A strange attractor</p><p class="pnote">Lorenz's system. Every start ends on the butterfly, and the butterfly is neither a point nor a loop.</p></div>
+    </div>
+    <div class="ctl" style="margin: 14px 0 0"><button class="btn" type="button" data-act="pause">Pause</button></div>
+  </div>
+  <figcaption>Colour shows where each point started, left to right. Each box starts over every 14 seconds.</figcaption>
+</figure>
+
+<p>The first two are tame. On the loop every point follows the one ahead of it, round and round in the same order for ever, so knowing where a point is now tells you where it will be at any later time. On the butterfly the order does not last, and the next section shows how fast it is lost.</p>
+
+<h2 id="twins"><span class="num">03</span>Same shape, never the same path</h2>
+
+<p>Two points, A and B, start at the same place on the butterfly, except for one digit far down in one of their three coordinates. The tape under the picture lists which wing each of them circles, lap by lap.</p>
+
+<figure id="f-twins">
+  <div class="svgbox">
+    <div class="ctl">
+      <span class="lbl">A and B differ in the</span>
+      <div class="seg" role="group" aria-label="Which decimal place differs between A and B">
+        <button class="btn" type="button" data-gap="1e-3" aria-pressed="false">3rd</button>
+        <button class="btn" type="button" data-gap="1e-6" aria-pressed="true">6th</button>
+        <button class="btn" type="button" data-gap="1e-9" aria-pressed="false">9th</button>
+        <button class="btn" type="button" data-gap="1e-12" aria-pressed="false">12th</button>
+      </div>
+      <span class="lbl">decimal place</span>
+      <button class="btn" type="button" data-act="replay">Replay</button>
+      <button class="btn" type="button" data-act="pause">Pause</button>
+    </div>
+    <div class="stage wide"><canvas role="img" aria-label="Two points, A in blue and B in orange, trace the Lorenz butterfly. They move together as one white line for a while, then separate and circle different wings."></canvas></div>
+    <div class="tape" aria-label="Which wing A and B circle on each lap">
+      <div class="row"><span class="who"><i style="background:#338ced"></i>A</span></div>
+      <div class="row"><span class="who"><i style="background:#e76624"></i>B</span></div>
+    </div>
+    <p class="readout" aria-live="polite"></p>
+  </div>
+  <figcaption>L is a lap of the left wing, R a lap of the right. Laps where A and B disagree are marked. While the two are together their trails add up to white.</figcaption>
+</figure>
+
+<p>A and B agree for a while, then part, and from then on their lists have nothing to do with each other. With the third decimal changed they part after 10 laps. With the sixth it is 23, with the ninth 34, with the twelfth 44. Each three further digits of precision buy about 11 more laps.</p>
+<p>The reason is that the gap between two nearby points multiplies by about 2.5 in every unit of time, and a lap takes about three quarters of a unit. However small the gap starts, repeated multiplication gets it to the size of the butterfly in a number of laps that grows only with the count of digits.</p>
+<p>In the long run each wing gets half of the laps: 49.6% went to the right wing in a run of 26,634. Which wing comes next is fixed by the start, and still cannot be told far ahead without knowing the start to impossible precision.</p>
+
+<h2 id="fold"><span class="num">04</span>Stretch and fold</h2>
+
+<p>How can a shape pull every start in and, at the same time, push neighbouring points apart? By stretching in one direction, squeezing harder in another, and folding the result back onto itself so that it stays in a bounded space. In 1976 Michel Hénon boiled this down to a rule for points on a plane:</p>
+<pre><code>x ← 1 − 1.4·x² + y
+y ← 0.3·x</code></pre>
+<p>One round of the rule is three moves: bend, squeeze, flip.</p>
+
+<figure id="f-fold">
+  <div class="svgbox">
+    <div class="ctl">
+      <div class="steps" aria-hidden="true"><span data-step="0">1 · Bend</span><span data-step="1">2 · Squeeze</span><span data-step="2">3 · Flip</span></div>
+      <button class="btn" type="button" data-act="replay">Replay</button>
+      <button class="btn" type="button" data-act="pause">Pause</button>
+    </div>
+    <div class="stage wide"><canvas role="img" aria-label="A patch of points is bent into an arch, squeezed thin, and flipped over, again and again. Each round doubles the number of layers until the patch has become the Hénon attractor."></canvas><div class="tag tl big" id="fold-n"></div><div class="tag bl" id="fold-what"></div></div>
+    <div class="ramp"><i class="origin"></i><span>Colour: where in the patch the point started, left to right</span></div>
+  </div>
+  <figcaption>A patch of points goes through Hénon's rule nine times: slowly twice, then faster. The patch is one that the rule maps into itself.</figcaption>
+</figure>
+
+<p>Each round folds the patch in two and makes it thinner, so each round doubles the number of layers. Repeat it for ever and what remains is the Hénon attractor: infinitely many layers with no area between them.</p>
+<p>The layers are really there. The next figure dives into the attractor at one of its fixed points, using nothing but the rule: it runs one point through it over and over and keeps those results that land in view.</p>
+
+<figure id="f-zoom">
+  <div class="svgbox">
+    <div class="ctl">
+      <label>Magnification <input type="range" id="z-g" min="0" max="1" step="0.001" value="0" aria-label="Magnification"> <output id="z-o" for="z-g">×1</output></label>
+      <button class="btn" type="button" data-act="replay">Dive again</button>
+      <button class="btn" type="button" data-act="pause">Pause</button>
+    </div>
+    <div class="stage wide"><canvas role="img" aria-label="A dive into the Hénon attractor. What looks like one curve is a bundle of curves, and each of those is a bundle again. Every time the view is magnified 6.41 times the same picture comes back."></canvas><div class="tag tl big" id="z-mag"></div><div class="tag bl" id="z-info"></div></div>
+  </div>
+  <figcaption>Every dot is a point the rule actually produced. Deep views fill in slowly, because only a few points in a million land in so small a window.</figcaption>
+</figure>
+
+<p>What looks like one line is a bundle of lines. Zoom in on one of those and it is a bundle again. Each time the view is magnified 6.41 times, the same picture comes back. A shape with detail at every scale is a fractal, and this one has a dimension of about 1.26: more than a line, less than a surface.</p>
+
+<h2 id="gallery"><span class="num">05</span>A gallery</h2>
+
+<p>Six attractors that are met often. Pick one to bring it onto the big stage, where its name falls into it.</p>
+
+<figure id="f-wall">
+  <div class="svgbox">
+    <div class="wall" role="group" aria-label="Choose an attractor"></div>
+    <div class="stage wide"><canvas tabindex="0" role="img" aria-label="The chosen attractor, drawn by thousands of points and turning slowly. Drag or use the arrow keys to turn it."></canvas><div class="tag tl big" id="g-name"></div><div class="tag tr" id="g-year"></div><div class="tag br">drag to turn</div><button class="pausebtn" type="button" data-act="pause">Pause</button></div>
+    <div class="ramp"><i class="heat"></i><span>Colour: how fast the point is moving, slow to fast</span></div>
+    <div class="about"><pre><code id="g-eq"></code></pre><p id="g-who"></p></div>
+  </div>
+  <figcaption>Each attractor is drawn at its own speed and in its own proportions. Chua's is stretched five times along its thin direction.</figcaption>
+</figure>
+
+<h2 id="strange"><span class="num">06</span>What makes an attractor strange</h2>
+
+<table>
+  <thead><tr><th>Property</th><th>What it means</th><th>Where it is on this page</th></tr></thead>
+  <tbody>
+    <tr><td>It attracts</td><td>Starts from a whole region fall onto it and stay. The system forgets where it began.</td><td>The word in section 01; all three boxes in section 02.</td></tr>
+    <tr><td>It never repeats</td><td>The motion stays in a bounded region and never closes into a loop or comes to rest.</td><td>The third box in section 02; every shape in section 05.</td></tr>
+    <tr><td>It is chaotic</td><td>Neighbouring points on it separate at a compounding rate, so the path cannot be forecast far ahead.</td><td>A and B in section 03; the mixed colours in section 01.</td></tr>
+    <tr><td>It is a fractal</td><td>It has no volume, and it shows new layers at every magnification.</td><td>The dive in section 04.</td></tr>
+  </tbody>
+</table>
+
+<p>The last two rows are what "strange" refers to, and section 04 is why they come together: stretching is what separates neighbours, and folding is what stacks up the layers.</p>
+
+<h3>The name, and a proof</h3>
+<p>Lorenz published his butterfly in 1963 in a meteorology journal, under the title <i>Deterministic Nonperiodic Flow</i>. The phrase "strange attractor" came in 1971 from David Ruelle and Floris Takens, who proposed that turbulence in a fluid is motion on such a set. For decades it stayed possible that the butterfly was an artefact, a very long loop that only looked strange in computer pictures. Warwick Tucker settled that around the year 2000 with a proof that Lorenz's equations really do have a strange attractor.</p>
+
+<h3>And the double pendulum?</h3>
+<p>The pendulum on <a href="double-pendulum.html">the double pendulum page</a> is chaotic and has no attractor. It has no friction, so it never loses anything and never forgets its start: volume in its space of states is kept, not shrunk, and its islands and sea stay where they are. An attractor needs loss, to shrink the volume, and a supply of energy, to keep the motion going. The weather has both, which is how Lorenz came to find one.</p>
+
+<footer>
+  <p>Method: every animation integrates its equations in the browser with fourth-order Runge–Kutta. The stages show 600 to 7000 points at once, each drawn as a short fading trail. Points that leave a system's basin are put back next to another point; that can happen for Chua's and Halvorsen's systems, whose words are kept small so that they start inside the basin. Section 03 uses a fixed step of 0.005 and counts a lap at each maximum of z.</p>
+  <p>Numbers on this page measured for it: the growth rate of a gap on Lorenz's attractor, 0.91 per unit of time (a factor of 2.5), by Benettin's method; the volume rate follows from the equations, e<sup>−(10 + 1 + 8/3)</sup> per unit of time; the Hénon repeat factor 6.41 is one over the smaller multiplier at the fixed point (0.6314, 0.1894); a box count of the Hénon attractor gave slopes between 1.21 and 1.30, in line with the usual figure of 1.26.</p>
+  <p>All six systems in the gallery were checked to be chaotic at the parameters used: their measured growth rates are 0.91 (Lorenz), 0.07 (Rössler), 0.44 (Chua), 0.036 (Thomas), 0.10 (Aizawa) and 0.68 (Halvorsen), each per unit of that system's own time. Two parameter values that are widely copied did not pass this check and are not used here. Thomas's system at b = 0.208186 measured between 0.000 and 0.009 from eight starts, which is the very edge of chaos; this page uses b = 0.18. Halvorsen's at a = 1.89 measured 0.000 from all eight, which is a loop; this page uses a = 1.4.</p>
+  <p>Source: this page is one self-contained file, <a href="https://github.com/carlushuang/gcnasm/blob/gh-pages/strange-attractors.html">strange-attractors.html</a>. More notes: <a href="index.html">gcnasm notes</a>.</p>
+</footer>
+
+</div>
+
+<script>
+(() => {
+'use strict';
+
+const PI = Math.PI, TAU = 2 * PI;
+const $ = (s, e = document) => e.querySelector(s);
+const $$ = (s, e = document) => Array.from(e.querySelectorAll(s));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const narrow = matchMedia('(max-width: 700px)').matches;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const STAGE = [7, 11, 20];
+
+/* ---------- the systems ---------- */
+
+// Each rule f writes the rate of change of (x, y, z) into D.
+// View: c is the centre, s the size along each axis, B the directions shown as right, up and towards the viewer.
+const D = new Float64Array(3);
+const r2 = Math.SQRT1_2, r3 = 1 / Math.sqrt(3), r6 = 1 / Math.sqrt(6);
+const XZ = [[1, 0, 0], [0, 0, 1], [0, -1, 0]], OPEN = [[0.5736, 0.8192, 0], [0, 0, 1], [0.8192, -0.5736, 0]], DIAG = [[-r2, r2, 0], [-r6, -r6, 2 * r6], [r3, r3, r3]];
+const SYS = {
+  lorenz: {
+    name: 'Lorenz', rate: 0.6, hmax: 0.01, c: [0, 0, 24.5], s: [36, 36, 36], B: OPEN, bound: 400, text: [1.25, 0.46, 0, 0], pitch: 0.1, sway: 0.4,
+    f(x, y, z) { D[0] = 10 * (y - x); D[1] = x * (28 - z) - y; D[2] = x * y - 8 / 3 * z; },
+  },
+  rossler: {
+    name: 'Rössler', rate: 2.3, hmax: 0.02, c: [1, -1.5, 5], s: [15, 15, 15], B: XZ, bound: 150, text: [0.85, 0.34, 0, 0], pitch: 0.5,
+    f(x, y, z) { D[0] = -y - z; D[1] = x + 0.2 * y; D[2] = 0.2 + z * (x - 5.7); },
+  },
+  chua: {
+    name: 'Chua', rate: 1.0, hmax: 0.01, c: [0, 0, 0], s: [3.2, 0.62, 4.8], B: XZ, bound: 40, text: [0.5, 0.18, 0, 0], pitch: 0.25,
+    f(x, y, z) { const g = -0.714 * x - 0.2145 * (Math.abs(x + 1) - Math.abs(x - 1)); D[0] = 15.6 * (y - x - g); D[1] = x - y + z; D[2] = -28 * y; },
+  },
+  thomas: {
+    name: 'Thomas', rate: 9, hmax: 0.08, c: [0, 0, 0], s: [5.4, 5.4, 5.4], B: DIAG, bound: 60, text: [1.3, 0.5, 0, 0], pitch: 0.2,
+    f(x, y, z) { D[0] = Math.sin(y) - 0.18 * x; D[1] = Math.sin(z) - 0.18 * y; D[2] = Math.sin(x) - 0.18 * z; },
+  },
+  aizawa: {
+    name: 'Aizawa', rate: 1.2, hmax: 0.01, c: [0, 0, 0.7], s: [1.75, 1.75, 1.75], B: XZ, bound: 15, text: [1.3, 0.5, 0, 0], pitch: 0.35,
+    f(x, y, z) { D[0] = (z - 0.7) * x - 3.5 * y; D[1] = 3.5 * x + (z - 0.7) * y; D[2] = 0.6 + 0.95 * z - z * z * z / 3 - (x * x + y * y) * (1 + 0.25 * z) + 0.1 * z * x * x * x; },
+  },
+  halvorsen: {
+    name: 'Halvorsen', rate: 0.5, hmax: 0.008, c: [-4.9, -4.9, -2.06], s: [13.5, 13.5, 13.5], B: DIAG, bound: 150, text: [0.55, 0.2, 0.02, -0.03], pitch: 0.2,
+    f(x, y, z) { D[0] = -1.4 * x - 4 * y - 4 * z - y * y; D[1] = -1.4 * y - 4 * z - 4 * x - z * z; D[2] = -1.4 * z - 4 * x - 4 * y - x * x; },
+  },
+};
+// Two tame systems for comparison, and Lorenz's seen squarely from the front.
+const XY = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+SYS.pend = { name: 'pendulum', rate: 1.7, hmax: 0.03, c: [0, 0, 0], s: [3.5, 2.9, 1], B: XY, bound: 50, text: [1, 0.4, 0, 0], pitch: 0, wrap: true,
+  f(x, y, z) { D[0] = y; D[1] = -Math.sin(x) - 0.3 * y; D[2] = 0; } };
+SYS.vdp = { name: 'van der Pol', rate: 1.7, hmax: 0.02, c: [0, 0, 0], s: [3.4, 3.6, 1], B: XY, bound: 60, text: [1, 0.4, 0, 0], pitch: 0,
+  f(x, y, z) { D[0] = y; D[1] = (1 - x * x) * y - x; D[2] = 0; } };
+SYS.front = Object.assign({}, SYS.lorenz, { sway: 0, pitch: 0 });
+const GALLERY = ['lorenz', 'rossler', 'chua', 'thomas', 'aizawa', 'halvorsen'];
+// year, equations, a line about it
+const ABOUT = {
+  lorenz: ['1963', 'x′ = 10 (y − x)\ny′ = x (28 − z) − y\nz′ = x y − (8/3) z',
+    'Edward Lorenz, a meteorologist, cut a model of air heated from below down to three equations. This is the first strange attractor anyone drew, and still the best known.'],
+  rossler: ['1976', 'x′ = −y − z\ny′ = x + 0.2 y\nz′ = 0.2 + z (x − 5.7)',
+    'Otto Rössler looked for the simplest equations that would do the same, and found a set with a single product in it, z times x. The band spirals outward, lifts, folds over and comes back down inside itself.'],
+  chua: ['1983', 'x′ = 15.6 (y − x − g(x))\ny′ = x − y + z\nz′ = −28 y\ng(x) = −0.714 x − 0.2145 (|x + 1| − |x − 1|)',
+    'Leon Chua designed an electronic circuit to behave this way: two capacitors, a coil, a resistor and one component whose resistance changes with voltage. The double scroll has been watched on oscilloscopes.'],
+  thomas: ['1999', 'x′ = sin y − 0.18 x\ny′ = sin z − 0.18 y\nz′ = sin x − 0.18 z',
+    'René Thomas, a biologist, built it from three identical feedback loops, each variable driving the next. The equations look the same from all three axes, and so does the shape.'],
+  aizawa: ['', 'x′ = (z − 0.7) x − 3.5 y\ny′ = 3.5 x + (z − 0.7) y\nz′ = 0.6 + 0.95 z − z³/3 − (x² + y²)(1 + 0.25 z) + 0.1 z x³',
+    'Known as the Aizawa attractor. A ball with a tube through its middle: points wind round the outside and are drawn back through the core.'],
+  halvorsen: ['', 'x′ = −1.4 x − 4 y − 4 z − y²\ny′ = −1.4 y − 4 z − 4 x − z²\nz′ = −1.4 z − 4 x − 4 y − x²',
+    'Known as the Halvorsen attractor. Like Thomas\'s, its equations are the same from all three axes, which gives it three matching wings.'],
+};
+const setText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+
+const fromView = (s, u, v, w) => [0, 1, 2].map(k => s.c[k] + s.s[k] * (s.B[0][k] * u + s.B[1][k] * v + s.B[2][k] * w));
+
+// One Runge-Kutta step of size h for the point at P[i], P[i+1], P[i+2].
+function rk4(f, P, i, h) {
+  const x = P[i], y = P[i + 1], z = P[i + 2], hh = 0.5 * h;
+  f(x, y, z); const a0 = D[0], a1 = D[1], a2 = D[2];
+  f(x + hh * a0, y + hh * a1, z + hh * a2); const b0 = D[0], b1 = D[1], b2 = D[2];
+  f(x + hh * b0, y + hh * b1, z + hh * b2); const c0 = D[0], c1 = D[1], c2 = D[2];
+  f(x + h * c0, y + h * c1, z + h * c2);
+  P[i] = x + h / 6 * (a0 + 2 * b0 + 2 * c0 + D[0]); P[i + 1] = y + h / 6 * (a1 + 2 * b1 + 2 * c1 + D[1]); P[i + 2] = z + h / 6 * (a2 + 2 * b2 + 2 * c2 + D[2]);
+}
+
+// A long path on the attractor, sampled: points to start from when a figure should open already settled.
+// Also measures the range of speeds along the path, for colouring by speed.
+function settle(s) {
+  if (s.cloud) return;
+  const N = 6000, p = new Float64Array(fromView(s, 0.1, 0.05, 0)), v = [];
+  for (let i = 0; i < 4000; i++) rk4(s.f, p, 0, s.hmax);
+  s.cloud = new Float32Array(3 * N);
+  for (let i = 0; i < N; i++) {
+    for (let k = 0; k < 9; k++) rk4(s.f, p, 0, s.hmax);
+    s.cloud.set(p, 3 * i);
+    s.f(p[0], p[1], p[2]); v.push(Math.hypot(D[0], D[1], D[2]));
+  }
+  v.sort((a, b) => a - b); s.vlo = v[Math.floor(0.04 * N)]; s.vhi = v[Math.floor(0.97 * N)];
+}
+
+/* ---------- colours ---------- */
+
+const NB = 24; // colour steps
+function palette(stops) {
+  const rgb = stops.map(h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16))), out = [];
+  for (let b = 0; b < NB; b++) {
+    const x = b / (NB - 1) * (rgb.length - 1), a = Math.min(rgb.length - 2, Math.floor(x)), f = x - a;
+    out.push(`rgb(${[0, 1, 2].map(c => Math.round(rgb[a][c] + (rgb[a + 1][c] - rgb[a][c]) * f)).join(',')})`);
+  }
+  return out;
+}
+const ORIGIN = palette(['#38b6ff', '#8a6cff', '#ff5fa8']);                       // where a point started
+const HEAT = palette(['#3b5bff', '#8a6cff', '#ff5fa8', '#ffb86b', '#fff1d0']);   // how fast it is moving
+
+/* ---------- words made of points ---------- */
+
+function textPoints(str, n) {
+  const W = 1400, H = 520, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d', { willReadFrequently: true }), lines = (str.trim() || '?').split('\n');
+  const font = px => `800 ${px}px system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
+  g.font = font(300);
+  const px = Math.min(300 * W * 0.94 / Math.max(...lines.map(l => g.measureText(l).width)), H * 0.9 / (lines.length * 1.04));
+  g.font = font(px); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
+  lines.forEach((l, k) => g.fillText(l, W / 2, H / 2 + (k - (lines.length - 1) / 2) * px * 1.04));
+  const d = g.getImageData(0, 0, W, H).data, cand = []; let x0 = W, x1 = 0, y0 = H, y1 = 0;
+  for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (d[4 * (y * W + x) + 3] > 110) {
+    cand.push(x, y); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+  }
+  const p = new Float32Array(2 * n), t = new Float32Array(n), m = cand.length / 2, w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0);
+  for (let i = 0; i < n; i++) {
+    const j = 2 * Math.floor(Math.random() * m), x = cand[j] + 2 * Math.random(), y = cand[j + 1] + 2 * Math.random();
+    p[2 * i] = x - (x0 + x1) / 2; p[2 * i + 1] = y - (y0 + y1) / 2; t[i] = (x - x0) / w;
+  }
+  return { p, t, w, h };
+}
+
+/* ---------- a stage: many points following one system, drawn as glowing trails ---------- */
+
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => {
+  for (const e of es) { const o = e.target.__vis; o.visible = e.isIntersecting; }
+}, { rootMargin: '40px' }) : null;
+function watch(el, o) { o.visible = !io; el.__vis = o; if (io) io.observe(el); }
+
+const stages = [], tickers = [];
+let quality = 1; // drops if frames get slow: fewer points, no bloom
+const DIST = 3.4;
+
+class Stage {
+  constructor(cv, o) {
+    this.cv = cv; this.ctx = cv.getContext('2d');
+    this.buf = document.createElement('canvas'); this.bctx = this.buf.getContext('2d');
+    this.glow = document.createElement('canvas'); this.gctx = this.glow.getContext('2d');
+    this.n = o.n; this.P = new Float32Array(3 * o.n); this.A = new Float32Array(2 * o.n); this.N = new Float32Array(2 * o.n);
+    this.bk = new Uint8Array(o.n); this.skip = new Uint8Array(o.n); this.M = new Float64Array(9);
+    this.color = o.color || 'origin'; this.pal = this.color === 'speed' ? HEAT : ORIGIN;
+    this.spinRate = o.spin === undefined ? 0.13 : o.spin; this.tau = o.tau || 0.32; this.lw = o.lw || 1.1; this.gain = o.gain || 1.3; this.zoom = o.zoom || 1;
+    this.yaw = 0; this.yaw0 = 0; this.phase = 0; this.pitch = 0; this.pitchT = 0; this.hold = 0; this.ramp = 1; this.fresh = true; this.wipe = true; this.dim = 1;
+    this.running = !reduced; this.drag = null; this.idle = 0; this.clock = 0; this.onTick = null;
+    this.setSystem(o.sys);
+    stages.push(this); watch(cv, this);
+    if (o.drag !== false) this.bindDrag();
+  }
+  setSystem(key) { this.key = key; this.sys = SYS[key]; settle(this.sys); }
+
+  // Start from a word, held still for `hold` seconds and then released.
+  seedText(str, hold, box) {
+    const s = this.sys, t = textPoints(str, this.n), [uw, vh, cu, cv] = box || s.text, k = Math.min(2 * uw / t.w, 2 * vh / t.h);
+    for (let i = 0; i < this.n; i++) {
+      const p = fromView(s, cu + t.p[2 * i] * k, cv - t.p[2 * i + 1] * k, 0);
+      this.P[3 * i] = p[0]; this.P[3 * i + 1] = p[1]; this.P[3 * i + 2] = p[2];
+      this.bk[i] = Math.min(NB - 1, Math.floor(t.t[i] * NB));
+    }
+    this.begin(hold, 0, 0);
+  }
+  // Start already on the attractor.
+  seedCloud() {
+    const s = this.sys, m = s.cloud.length / 3;
+    for (let i = 0; i < this.n; i++) { const j = 3 * Math.floor(Math.random() * m); for (let k = 0; k < 3; k++) this.P[3 * i + k] = s.cloud[j + k] * (1 + 1e-3 * (Math.random() - 0.5)); }
+    this.begin(0, s.sway ? 0 : Math.random() * TAU, s.pitch);
+  }
+  // Start from a grid of points across the view.
+  seedGrid(hold) {
+    const s = this.sys, m = Math.ceil(Math.sqrt(this.n));
+    for (let i = 0; i < this.n; i++) {
+      const u = -0.93 + 1.86 * ((i % m) + Math.random()) / m, p = fromView(s, u, -0.9 + 1.8 * (Math.floor(i / m) + Math.random()) / m, 0);
+      this.P[3 * i] = p[0]; this.P[3 * i + 1] = p[1]; this.P[3 * i + 2] = p[2];
+      this.bk[i] = clamp(Math.floor((u + 0.93) / 1.86 * NB), 0, NB - 1);
+    }
+    this.begin(hold, 0, 0);
+  }
+  begin(hold, yaw, pitch) {
+    this.hold = hold; this.ramp = hold ? 0 : 1; this.fresh = true; this.wipe = true; this.clock = 0; this.idle = 0;
+    this.yaw = this.yaw0 = yaw; this.phase = 0; this.pitch = pitch; this.pitchT = hold ? 0 : this.sys.pitch;
+  }
+  release() { if (this.hold > 0) this.hold = 1e-6; }
+
+  bindDrag() {
+    const cv = this.cv; cv.style.touchAction = 'pan-y'; cv.style.cursor = 'grab';
+    cv.addEventListener('pointerdown', e => { this.drag = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+    cv.addEventListener('pointermove', e => {
+      if (!this.drag) return;
+      this.yaw += (e.clientX - this.drag[0]) * 0.008;
+      this.pitch = this.pitchT = clamp(this.pitch + (e.clientY - this.drag[1]) * 0.006, -1.4, 1.4);
+      this.drag = [e.clientX, e.clientY];
+    });
+    const up = () => { if (this.drag) { this.drag = null; this.idle = 2.5; cv.style.cursor = 'grab'; } };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    cv.addEventListener('keydown', e => {
+      const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (d) { this.yaw += d[0] * 0.12; this.yaw0 = this.yaw; this.phase = 0; this.pitch = this.pitchT = clamp(this.pitch + d[1] * 0.1, -1.4, 1.4); this.idle = 2.5; e.preventDefault(); }
+    });
+  }
+
+  // Move every point forward by `total` units of the system's time.
+  advance(total) {
+    const s = this.sys, f = s.f, P = this.P, ns = Math.max(1, Math.ceil(total / s.hmax)), h = total / ns, hh = 0.5 * h, h6 = h / 6;
+    const na = Math.round(this.n * quality), speed = this.color === 'speed', lo = s.vlo, span = (NB - 1) / (s.vhi - s.vlo), bound = s.bound, wrap = s.wrap;
+    for (let i = 0; i < na; i++) {
+      let x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2];
+      for (let k = 0; k < ns; k++) {
+        f(x, y, z); const a0 = D[0], a1 = D[1], a2 = D[2];
+        f(x + hh * a0, y + hh * a1, z + hh * a2); const b0 = D[0], b1 = D[1], b2 = D[2];
+        f(x + hh * b0, y + hh * b1, z + hh * b2); const c0 = D[0], c1 = D[1], c2 = D[2];
+        f(x + h * c0, y + h * c1, z + h * c2);
+        x += h6 * (a0 + 2 * b0 + 2 * c0 + D[0]); y += h6 * (a1 + 2 * b1 + 2 * c1 + D[1]); z += h6 * (a2 + 2 * b2 + 2 * c2 + D[2]);
+      }
+      if (speed) this.bk[i] = clamp(Math.round((Math.hypot(D[0], D[1], D[2]) - lo) * span), 0, NB - 1);
+      if (wrap && (x > PI || x < -PI)) { x -= TAU * Math.round(x / TAU); this.skip[i] = 1; }
+      if (!(Math.abs(x) + Math.abs(y) + Math.abs(z) < bound)) { // flew off: put it back next to another point
+        const j = 3 * Math.floor(Math.random() * na); x = P[j] * 1.0001; y = P[j + 1]; z = P[j + 2]; this.skip[i] = 1;
+        if (!(Math.abs(x) + Math.abs(y) + Math.abs(z) < bound)) { const m = 3 * Math.floor(Math.random() * 6000); x = s.cloud[m]; y = s.cloud[m + 1]; z = s.cloud[m + 2]; }
+      }
+      P[3 * i] = x; P[3 * i + 1] = y; P[3 * i + 2] = z;
+    }
+  }
+
+  tick(dt) {
+    this.clock += dt; this.rolled = true;
+    if (this.hold > 0) { this.hold -= dt; if (this.hold <= 0) { this.ramp = 0; this.pitchT = this.sys.pitch; } }
+    else {
+      let rate = this.sys.rate;
+      if (this.ramp < 1) { this.ramp = Math.min(1, this.ramp + dt / 2.4); rate *= this.ramp * this.ramp; } // ease into motion
+      this.advance(rate * dt);
+      if (this.drag) { this.idle = 2.5; this.yaw0 = this.yaw; this.phase = 0; }
+      else if (this.idle > 0) this.idle -= dt;
+      else if (this.sys.sway) { this.phase += 0.22 * dt * this.ramp; this.yaw = this.yaw0 + this.sys.sway * Math.sin(this.phase); }
+      else this.yaw += this.spinRate * dt * this.ramp;
+      this.pitch += (this.pitchT - this.pitch) * (1 - Math.exp(-dt / 1.1));
+    }
+    this.draw(dt);
+    if (this.onTick) this.onTick(this, dt);
+  }
+
+  draw(dt) {
+    const cv = this.cv, r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+    if (!W || !H) return;
+    if (cv.width !== W || cv.height !== H) {
+      cv.width = this.buf.width = W; cv.height = this.buf.height = H;
+      this.glow.width = Math.ceil(W / 6); this.glow.height = Math.ceil(H / 6); this.wipe = true;
+    }
+    const b = this.bctx, s = this.sys, n = Math.round(this.n * quality), m = this.M;
+    b.globalCompositeOperation = 'source-over'; b.globalAlpha = 1;
+    b.fillStyle = `rgba(0,0,0,${this.wipe ? 1 : 1 - Math.exp(-dt / this.tau)})`; b.fillRect(0, 0, W, H);
+    if (this.wipe) { this.wipe = false; this.fresh = true; }
+    else { // two passes of |v - 1| take 2 off every channel above 1, so faint leftovers reach black instead of stalling
+      b.globalCompositeOperation = 'difference'; b.fillStyle = '#010101'; b.fillRect(0, 0, W, H); b.fillRect(0, 0, W, H);
+    }
+
+    // system coordinates -> turned view coordinates
+    const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
+    for (let k = 0; k < 3; k++) {
+      const rr = s.B[0][k] / s.s[k], u = s.B[1][k] / s.s[k], t = s.B[2][k] / s.s[k], x1 = rr * cy + t * sy, z1 = t * cy - rr * sy;
+      m[k] = x1; m[3 + k] = u * cp - z1 * sp; m[6 + k] = u * sp + z1 * cp;
+    }
+    const K = 0.42 * Math.min(W, H) * DIST * this.zoom, ox = W / 2, oy = H / 2, c0 = s.c[0], c1 = s.c[1], c2 = s.c[2], P = this.P, A = this.A, Nw = this.N;
+    for (let i = 0; i < n; i++) {
+      const x = P[3 * i] - c0, y = P[3 * i + 1] - c1, z = P[3 * i + 2] - c2, k = K / (DIST - (m[6] * x + m[7] * y + m[8] * z));
+      Nw[2 * i] = ox + (m[0] * x + m[1] * y + m[2] * z) * k; Nw[2 * i + 1] = oy - (m[3] * x + m[4] * y + m[5] * z) * k;
+    }
+    const still = this.hold > 0 || this.fresh;
+    b.globalCompositeOperation = 'lighter'; b.globalAlpha = this.hold > 0 ? 0.13 : clamp(this.gain * K / (dpr * DIST * n), 0.03, 0.7); b.lineWidth = this.lw * dpr; b.lineCap = 'round';
+    const bk = this.bk, skip = this.skip, pal = this.pal;
+    for (let c = 0; c < NB; c++) { // one path per colour
+      b.strokeStyle = pal[c]; b.beginPath();
+      for (let i = 0; i < n; i++) {
+        if (bk[i] !== c) continue;
+        const x = Nw[2 * i], y = Nw[2 * i + 1];
+        const ax = A[2 * i], ay = A[2 * i + 1];
+        if (still || skip[i] || Math.abs(x - ax) + Math.abs(y - ay) < 0.05) { b.moveTo(x, y); b.lineTo(x + 0.01, y); } else { b.moveTo(ax, ay); b.lineTo(x, y); } // a dot, or a stroke from where it was
+      }
+      b.stroke();
+    }
+    skip.fill(0); this.fresh = false; this.A = Nw; this.N = A;
+
+    const g = this.ctx; // trails, plus a blurred copy of themselves for the glow
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = `rgb(${STAGE})`; g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = this.dim; g.drawImage(this.buf, 0, 0);
+    if (quality === 1) {
+      this.gctx.globalCompositeOperation = 'copy'; this.gctx.drawImage(this.buf, 0, 0, this.glow.width, this.glow.height);
+      g.globalAlpha = 0.45 * this.dim; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      g.drawImage(this.glow, 0, 0, W, H);
+    }
+  }
+}
+
+// Pause and Play for a group of stages.
+function wirePause(btn, list) {
+  const sync = () => { btn.textContent = list[0].running ? 'Pause' : 'Play'; };
+  btn.addEventListener('click', () => { const r = !list[0].running; list.forEach(s => { s.running = r; }); sync(); });
+  sync();
+  return sync;
+}
+
+// Canvas sized to its box in device pixels.
+function sizeTo(cv) {
+  const r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2), W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+  if (W && H && (cv.width !== W || cv.height !== H)) { cv.width = W; cv.height = H; }
+  return { W, H, dpr };
+}
+const STAGE32 = (0xff000000 | STAGE[2] << 16 | STAGE[1] << 8 | STAGE[0]) >>> 0; // one pixel of stage colour
+
+/* ---------- 02: three ways to settle ---------- */
+
+function initKinds() {
+  const fig = $('#f-kinds');
+  const list = $$('canvas', fig).map(cv => {
+    const st = new Stage(cv, { sys: cv.dataset.sys, n: narrow ? 900 : 1400, drag: false, spin: 0, zoom: 1.12, gain: { pend: 1.5, vdp: 0.55, front: 2.6 }[cv.dataset.sys] });
+    st.seedGrid(0.8);
+    st.onTick = s => { if (s.clock > 14) s.seedGrid(0.8); };
+    return st;
+  });
+  wirePause($('[data-act=pause]', fig), list);
+}
+
+/* ---------- 03: two points, one digit apart ---------- */
+
+function initTwins() {
+  const fig = $('#f-twins'), cv = $('canvas', fig), ctx = cv.getContext('2d'), read = $('.readout', fig), rows = $$('.tape .row', fig), pause = $('[data-act=pause]', fig);
+  const s = SYS.lorenz, H = 0.005, RATE = 1.1, KEEP = 520, CELLS = 48, COL = ['#338ced', '#e76624'];
+  settle(s);
+  const side = (x, y) => s.B[0][0] * x + s.B[0][1] * y; // how far right a point is, in the view that shows both wings open
+  const base = new Float64Array([1, 1, 20]); for (let i = 0; i < 20000; i++) rk4(s.f, base, 0, H); // a point on the butterfly
+  const P = new Float64Array(6), hist = [new Float32Array(2 * KEEP), new Float32Array(2 * KEEP)], vis = {}; watch(cv, vis);
+  let gap = 1e-6, head = 0, count = 0, acc = 0, seq = [[], []], pz = [0, 0], up = [false, false], split = -1, rest = 0, playing = !reduced, drawn = false;
+
+  function say() {
+    const n = Math.min(seq[0].length, seq[1].length);
+    setText(read, split >= 0 ? `A and B circled the same wing for the first ${split} laps, then parted.`
+      : n ? `The same wing ${n} ${n === 1 ? 'lap' : 'laps'} running, so far.` : 'A and B have just set off.');
+  }
+  function restart() {
+    P.set(base); P.set(base, 3); P[3] += gap;
+    head = count = 0; acc = 0; seq = [[], []]; pz = [P[2], P[5]]; up = [false, false]; split = -1; rest = 0; drawn = false;
+    rows.forEach(r => { while (r.children.length > 1) r.removeChild(r.lastChild); });
+    say();
+  }
+  function lap(k, wing) {
+    if (seq[k].length >= CELLS) return;
+    const i = seq[k].push(wing) - 1, c = document.createElement('span');
+    c.className = 'cell'; c.textContent = wing; rows[k].appendChild(c);
+    if (seq[1 - k].length > i && seq[0][i] !== seq[1][i]) { // both have done lap i, round different wings
+      if (split < 0) split = i;
+      rows[0].children[i + 1].classList.add('diff'); rows[1].children[i + 1].classList.add('diff');
+    }
+    say();
+  }
+  function draw() {
+    drawn = true;
+    const { W, H: Hh, dpr } = sizeTo(cv);
+    if (!W || !Hh) return;
+    const K = Math.min(0.5 * Hh / 0.72, 0.5 * W / 1.0), X = u => W / 2 + u / 36 * K, Y = z => Hh / 2 - (z - 24.5) / 36 * K;
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.fillStyle = `rgb(${STAGE})`; ctx.fillRect(0, 0, W, Hh);
+    ctx.fillStyle = 'rgba(147,161,181,0.55)'; // the butterfly itself, faintly
+    for (let i = 0; i < 5000; i++) ctx.fillRect(X(side(s.cloud[3 * i], s.cloud[3 * i + 1])), Y(s.cloud[3 * i + 2]), dpr, dpr);
+    ctx.globalCompositeOperation = 'lighter'; ctx.lineWidth = 2.4 * dpr; ctx.lineJoin = ctx.lineCap = 'round';
+    for (let k = 0; k < 2; k++) { // each trail, older parts fainter
+      ctx.strokeStyle = COL[k];
+      for (let b = 0; b < 10; b++) {
+        const i0 = Math.floor(count * b / 10), i1 = Math.min(count - 1, Math.floor(count * (b + 1) / 10));
+        if (i1 <= i0) continue;
+        ctx.globalAlpha = 0.12 + 0.88 * Math.pow((b + 1) / 10, 1.5); ctx.beginPath();
+        for (let i = i0; i <= i1; i++) {
+          const j = 2 * ((head - count + i + KEEP) % KEEP), x = X(hist[k][j]), y = Y(hist[k][j + 1]);
+          if (i === i0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.font = `600 ${12 * dpr}px ui-monospace, Menlo, Consolas, monospace`;
+    for (let k = 1; k >= 0; k--) {
+      const x = X(side(P[3 * k], P[3 * k + 1])), y = Y(P[3 * k + 2]);
+      ctx.fillStyle = COL[k]; ctx.beginPath(); ctx.arc(x, y, 4.5 * dpr, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#e8eef6'; ctx.fillText('AB'[k], x + (k ? 9 : -17) * dpr, y - 8 * dpr);
+    }
+  }
+  tickers.push(dt => {
+    if (!vis.visible) return;
+    if (!playing) { if (!drawn) draw(); return; }
+    if (seq[0].length >= CELLS) { rest += dt; if (rest > 5) restart(); } // tape full: carry on a little, then start over
+    acc += RATE * dt;
+    let n = Math.floor(acc / H); acc -= n * H;
+    for (; n > 0; n--) {
+      rk4(s.f, P, 0, H); rk4(s.f, P, 3, H);
+      for (let k = 0; k < 2; k++) {
+        const z = P[3 * k + 2];
+        if (z < pz[k] && up[k]) lap(k, P[3 * k] > 0 ? 'R' : 'L'); // z has just peaked: one lap of a wing
+        up[k] = z > pz[k]; pz[k] = z;
+        hist[k][2 * head] = side(P[3 * k], P[3 * k + 1]); hist[k][2 * head + 1] = z;
+      }
+      head = (head + 1) % KEEP; if (count < KEEP) count++;
+    }
+    draw();
+  });
+  const sync = () => { pause.textContent = playing ? 'Pause' : 'Play'; };
+  pause.addEventListener('click', () => { playing = !playing; sync(); });
+  $('[data-act=replay]', fig).addEventListener('click', () => { restart(); playing = true; sync(); });
+  $$('[data-gap]', fig).forEach(b => b.addEventListener('click', () => {
+    gap = +b.dataset.gap; $$('[data-gap]', fig).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    restart(); playing = true; sync();
+  }));
+  restart(); sync();
+}
+
+/* ---------- 04: bend, squeeze, flip ---------- */
+
+function initFold() {
+  const fig = $('#f-fold'), cv = $('canvas', fig), ctx = cv.getContext('2d'), tagN = $('#fold-n'), tagW = $('#fold-what'), chips = $$('.steps span', fig), pause = $('[data-act=pause]', fig);
+  const N = narrow ? 18000 : 42000, FOLDS = 9, X = new Float32Array(N), Y = new Float32Array(N), X0 = new Float32Array(N), Y0 = new Float32Array(N), bk = new Uint8Array(N);
+  const RGB = ORIGIN.map(c => c.match(/\d+/g).map(Number)), vis = {}; watch(cv, vis);
+  const WHAT = ['Bend: each point slides up or down, by an amount set by how far left or right it is', 'Squeeze: everything is pressed toward the centre line, to 0.3 of its width',
+    'Flip: the plane is turned over about its diagonal, so that across becomes up', ''];
+  // A four-sided patch that the rule maps into itself (Hénon's), filled evenly with points.
+  const Q = [[-1.33, 0.42], [1.32, 0.133], [1.245, -0.14], [-1.06, -0.5]];
+  const area = (a, b, c) => Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])), first = area(Q[0], Q[1], Q[2]) / (area(Q[0], Q[1], Q[2]) + area(Q[0], Q[2], Q[3]));
+  for (let i = 0; i < N; i++) {
+    const t = Math.random() < first ? [Q[0], Q[1], Q[2]] : [Q[0], Q[2], Q[3]];
+    let u = Math.random(), v = Math.random(); if (u + v > 1) { u = 1 - u; v = 1 - v; }
+    X0[i] = t[0][0] + u * (t[1][0] - t[0][0]) + v * (t[2][0] - t[0][0]); Y0[i] = t[0][1] + u * (t[1][1] - t[0][1]) + v * (t[2][1] - t[0][1]);
+    bk[i] = clamp(Math.floor((X0[i] + 1.33) / 2.65 * NB), 0, NB - 1);
+  }
+  // phase: 0 bend, 1 squeeze, 2 flip, 3 rest. u runs 0..1 through the phase.
+  let fold = 0, phase = 3, u = 0, playing = !reduced, img = null, drawn = false, cnt = null, sum = null;
+  const hit = new Int32Array(4 * N);
+  const dur = () => fold < 2 ? [1.3, 1.0, 1.1, 0.5] : [0.5, 0.36, 0.42, 0.12];
+  function label() {
+    const end = fold >= FOLDS;
+    setText(tagN, end ? `After ${FOLDS} rounds` : `Round ${fold + 1}`); setText(tagW, end ? 'The Hénon attractor' : WHAT[phase]);
+    chips.forEach((c, k) => c.classList.toggle('on', !end && k === phase));
+  }
+  function restart() { X.set(X0); Y.set(Y0); fold = 0; phase = 3; u = -1; drawn = false; label(); } // a moment on the untouched patch first
+  function draw() {
+    drawn = true;
+    const { W, H, dpr } = sizeTo(cv);
+    if (!W || !H) return;
+    if (!img || img.width !== W || img.height !== H) { img = ctx.createImageData(W, H); cnt = new Uint16Array(W * H); sum = new Float32Array(3 * W * H); }
+    const d = img.data; new Uint32Array(d.buffer).fill(STAGE32);
+    const sc = Math.min(H / 3.3, W / 3.5), ox = W / 2, oy = H / 2 + 0.06 * sc, t = clamp(u, 0, 1), e = fold >= FOLDS || phase === 3 ? 0 : t * t * (3 - 2 * t), fat = dpr > 1.5;
+    let nh = 0;
+    for (let i = 0; i < N; i++) {
+      let x = X[i], y = Y[i];
+      if (phase === 0) y += e * (1 - 1.4 * x * x); else if (phase === 1) x *= 1 - 0.7 * e; else if (phase === 2) { const x1 = x; x += e * (y - x); y += e * (x1 - y); }
+      const sx = Math.round(ox + x * sc), sy = Math.round(oy - y * sc);
+      if (sx < 0 || sy < 0 || sx >= W - 1 || sy >= H - 1) continue;
+      const c = RGB[bk[i]];
+      for (let q = 0; q < (fat ? 4 : 1); q++) { // one pixel, or a 2 x 2 block on dense screens
+        const p = (sy + (q >> 1)) * W + sx + (q & 1);
+        if (!cnt[p]) hit[nh++] = p;
+        cnt[p]++; sum[3 * p] += c[0]; sum[3 * p + 1] += c[1]; sum[3 * p + 2] += c[2];
+      }
+    }
+    for (let j = 0; j < nh; j++) { // each lit pixel: the average colour of its points, brighter the more there are
+      const p = hit[j], n = cnt[p], k = 1 - Math.exp(-0.75 * n);
+      for (let c = 0; c < 3; c++) { d[4 * p + c] = STAGE[c] + (sum[3 * p + c] / n - STAGE[c]) * k; sum[3 * p + c] = 0; }
+      cnt[p] = 0;
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  tickers.push(dt => {
+    if (!vis.visible) return;
+    if (!playing) { if (!drawn) draw(); return; }
+    if (fold >= FOLDS) { u += dt; if (u > 6) restart(); }
+    else {
+      u += dt / dur()[phase];
+      if (u >= 1) { // this move is done: make it permanent and begin the next
+        for (let i = 0; i < N; i++) {
+          const x = X[i], y = Y[i];
+          if (phase === 0) Y[i] = y + 1 - 1.4 * x * x; else if (phase === 1) X[i] = 0.3 * x; else if (phase === 2) { X[i] = y; Y[i] = x; }
+        }
+        u = 0; if (phase === 2) fold++;
+        phase = (phase + 1) % 4; label();
+      }
+    }
+    draw();
+  });
+  const sync = () => { pause.textContent = playing ? 'Pause' : 'Play'; };
+  pause.addEventListener('click', () => { playing = !playing; sync(); });
+  $('[data-act=replay]', fig).addEventListener('click', () => { restart(); playing = true; sync(); });
+  restart(); sync();
+}
+
+/* ---------- 04: a dive into the Hénon attractor ---------- */
+
+function initZoom() {
+  const fig = $('#f-zoom'), cv = $('canvas', fig), ctx = cv.getContext('2d'), slider = $('#z-g'), out = $('#z-o'), tagM = $('#z-mag'), tagI = $('#z-info'), pause = $('[data-act=pause]', fig);
+  const a = 1.4, b = 0.3, FX = (-(1 - b) + Math.sqrt((1 - b) * (1 - b) + 4 * a)) / (2 * a), FY = b * FX; // a fixed point of the rule
+  const Z = 1 / (Math.sqrt(a * a * FX * FX + b) - a * FX);  // the picture repeats each time the view is magnified by this
+  const LV = 6, ASP = 0.8, CAP = [60000, 60000, 60000, 60000, 40000, 20000], LIMIT = 8e9;
+  // One long run of the rule. Window k is centred on the fixed point and Z times smaller than window k - 1; each keeps the points that land in it.
+  const bufs = CAP.map(c => new Float32Array(2 * c)), cnt = new Int32Array(LV), vis = {}; watch(cv, vis);
+  let x = 0.1, y = 0.1, tried = 0, g = 0, wait = 2.5, rest = 0, auto = true, playing = !reduced, img = null, drawn = false;
+
+  function collect(ms) {
+    const t0 = performance.now();
+    do {
+      for (let i = 0; i < 20000; i++) {
+        const t = 1 - a * x * x + y; y = b * x; x = t;
+        let w = 1.5, cx = 0, cy = 0;
+        for (let k = 0; k < LV; k++) {
+          const dx = x - cx, dy = y - cy, h = w * ASP / 3;
+          if (dx < -w || dx > w || dy < -h || dy > h) break; // the windows are nested: outside this one means outside the rest
+          const c = cnt[k]; if (c < CAP[k]) { bufs[k][2 * c] = dx; bufs[k][2 * c + 1] = dy; cnt[k] = c + 1; }
+          w /= Z; cx = FX; cy = FY;
+        }
+      }
+      tried += 20000;
+    } while (performance.now() - t0 < ms);
+  }
+  const big = v => v < 1e9 ? `${Math.round(v / 1e6).toLocaleString('en')} million` : `${(v / 1e9).toFixed(1)} billion`;
+  function draw() {
+    drawn = true;
+    const { W, H, dpr } = sizeTo(cv);
+    if (!W || !H) return;
+    if (!img || img.width !== W || img.height !== H) img = ctx.createImageData(W, H);
+    const px = new Uint32Array(img.data.buffer); px.fill(STAGE32);
+    // The view is 3 units wide at magnification 1, with the vertical scale stretched 3 times so that the attractor fills it.
+    const mag = Math.pow(Z, g), hw = 1.5 / mag, hh = hw * H / W / 3, e = Math.min(1, g), ce = e * e * (3 - 2 * e), vx = FX * ce, vy = FY * ce;
+    const k0 = Math.min(LV - 1, Math.floor(g)), DOT = 0xffffe6c8, fat = dpr > 1.5; let seen = 0;
+    for (let k = k0; k <= Math.min(LV - 1, k0 + 1); k++) {
+      const B = bufs[k], n = cnt[k], ox = (k ? FX : 0) - vx, oy = (k ? FY : 0) - vy;
+      for (let i = 0; i < n; i++) {
+        const u = (B[2 * i] + ox) / hw, v = (B[2 * i + 1] + oy) / hh;
+        if (u <= -1 || u >= 1 || v <= -1 || v >= 1) continue;
+        const sx = Math.min(W - 2, Math.floor((u + 1) / 2 * W)), sy = Math.min(H - 2, Math.floor((1 - v) / 2 * H)), p = sy * W + sx;
+        if (k === k0) seen++;
+        px[p] = DOT; if (fat) { px[p + 1] = DOT; px[p + W] = DOT; px[p + W + 1] = DOT; }
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    const m = mag < 1.05 ? '×1' : mag < 100 ? `×${mag.toFixed(1)}` : `×${Math.round(mag).toLocaleString('en')}`;
+    setText(tagM, m); setText(out, m);
+    setText(tagI, `${seen.toLocaleString('en')} points in view · ${big(tried)} tried`);
+  }
+  tickers.push(dt => {
+    if (!vis.visible) return;
+    if (cnt[LV - 1] < CAP[LV - 1] && tried < LIMIT) { collect(6); drawn = false; }
+    if (playing && auto) {
+      if (wait > 0) wait -= dt;
+      else if (g < LV - 1) g = Math.min(LV - 1, g + dt / 4.5);
+      else { rest += dt; if (rest > 7) { g = 0; wait = 2.5; rest = 0; } } // linger at the bottom, then dive again
+      slider.value = g / (LV - 1); drawn = false;
+    }
+    if (!drawn) draw();
+  });
+  const sync = () => { pause.textContent = playing ? 'Pause' : 'Play'; };
+  pause.addEventListener('click', () => { playing = !playing; sync(); });
+  $('[data-act=replay]', fig).addEventListener('click', () => { g = 0; wait = 1.2; rest = 0; auto = true; playing = true; sync(); });
+  slider.addEventListener('input', () => { auto = false; g = +slider.value * (LV - 1); drawn = false; });
+  sync();
+}
+
+/* ---------- 05: the gallery ---------- */
+
+function initWall() {
+  const fig = $('#f-wall'), wall = $('.wall', fig), name = $('#g-name'), year = $('#g-year'), eq = $('#g-eq'), who = $('#g-who');
+  const big = new Stage($('.stage.wide canvas', fig), { sys: 'lorenz', n: narrow ? 3000 : 6000, color: 'speed', zoom: 1.15 });
+  const minis = GALLERY.map(key => {
+    const b = document.createElement('button'), box = document.createElement('div'), cv = document.createElement('canvas'), label = document.createElement('span');
+    b.className = 'mini'; b.type = 'button'; b.dataset.sys = key; box.className = 'stage'; cv.setAttribute('aria-hidden', 'true'); label.textContent = SYS[key].name;
+    box.appendChild(cv); b.append(box, label); wall.appendChild(b);
+    b.addEventListener('click', () => pick(key, true));
+    const m = new Stage(cv, { sys: key, n: 600, color: 'speed', drag: false, spin: 0.22, zoom: 1.2, tau: 0.45 });
+    m.seedCloud();
+    return m;
+  });
+  const sync = wirePause($('[data-act=pause]', fig), [big, ...minis]);
+  function pick(key, play) {
+    $$('.mini', wall).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sys === key)));
+    big.setSystem(key); big.seedText(SYS[key].name, 1.3);
+    if (play) { big.running = true; minis.forEach(m => { m.running = true; }); sync(); }
+    name.textContent = SYS[key].name; year.textContent = ABOUT[key][0]; eq.textContent = ABOUT[key][1]; who.textContent = ABOUT[key][2];
+  }
+  pick('lorenz', false);
+}
+
+/* ---------- the cover: two phrases, one butterfly ---------- */
+
+function initCover() {
+  const cv = $('#cover-stage canvas'), tag = $('#cover-tag'), st = new Stage(cv, { sys: 'lorenz', n: narrow ? 3000 : 6000, zoom: narrow ? 1.15 : 1.4 });
+  const phrases = [['Start\nanywhere.', 12], ['End up\nhere.', 30]];
+  let k = -1, out = 0;
+  function next() {
+    k = (k + 1) % phrases.length; out = 0; st.dim = 1;
+    const r = cv.getBoundingClientRect(), half = 1.19 * r.width / Math.min(r.width, r.height);
+    st.seedText(phrases[k][0], 1.8, [Math.min(1.5, 0.8 * half) / st.zoom, 0.56 / st.zoom, 0, 0]);
+    tag.textContent = 'the Lorenz attractor · drag to turn';
+  }
+  st.onTick = (s, dt) => {
+    if (s.clock > phrases[k][1] + 1.8) { out += dt; s.dim = Math.max(0, 1 - out / 0.6); if (out > 0.6) next(); }
+  };
+  next();
+  wirePause($('#cover-stage [data-act=pause]'), [st]);
+}
+
+/* ---------- 01: type a word ---------- */
+
+function initWord() {
+  const fig = $('#f-word'), input = $('#w-text'), tag = $('#w-tag'), seg = $('#w-sys');
+  const st = new Stage($('canvas', fig), { sys: 'lorenz', n: narrow ? 3500 : 7000, zoom: 1.2 });
+  const sync = wirePause($('[data-act=pause]', fig), [st]);
+  let timer = 0;
+  for (const key of GALLERY) {
+    const b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.dataset.sys = key; b.textContent = SYS[key].name;
+    b.addEventListener('click', () => { st.setSystem(key); show(1.4); }); seg.appendChild(b);
+  }
+  function show(hold, auto) {
+    $$('button', seg).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sys === st.key)));
+    st.seedText(input.value, hold); if (!auto) { st.running = true; sync(); } // anything the reader does starts it playing
+    tag.textContent = `${st.n.toLocaleString('en')} points · ${st.sys.name}`;
+  }
+  input.addEventListener('input', () => { show(60); clearTimeout(timer); timer = setTimeout(() => st.release(), 1300); }); // release once the typing stops
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(timer); show(0.5); } });
+  $('#w-go').addEventListener('click', () => { clearTimeout(timer); show(0.9); });
+  show(1.6, true);
+}
+
+/* ---------- start ---------- */
+
+initCover(); initWord(); initKinds(); initTwins(); initFold(); initZoom(); initWall();
+
+let last = performance.now(), slow = 0;
+function frame(now) {
+  const real = now - last, dt = Math.min(Math.max(real, 0) / 1000, 0.05);
+  last = now;
+  let busy = false;
+  for (const s of stages) if (s.visible) {
+    if (s.running) { s.tick(dt); busy = true; }
+    else if (!s.rolled) { s.rolled = true; for (let k = 0; k < 40; k++) s.tick(1 / 60); } // not playing: still show a first picture
+  }
+  for (const f of tickers) f(dt);
+  if (busy && quality > 0.4) { slow = real > 30 ? slow + 1 : Math.max(0, slow - 2); if (slow > 45) { quality = quality === 1 ? 0.6 : 0.4; slow = 0; } }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
